@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account — Navratri AI Stylist{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-light flex-grow-1 d-flex align-items-center">
+  <div class="container" style="max-width: 480px;">
+    
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 p-md-5">
+      <div class="text-center mb-4">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Logo" class="img-fluid mb-3" style="max-height: 52px;">
+        <h4 class="fw-bold mb-1">Create User Account</h4>
+        <p class="text-muted small">Save your favorite outfits and personalize recommendations across all 9 festival days.</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="mb-3">
+          <label for="full_name" class="form-label fw-semibold small">Full Name</label>
+          <input type="text" class="form-control" id="full_name" name="full_name" placeholder="Priya Patel" required autofocus>
+        </div>
+
+        <div class="mb-3">
+          <label for="username" class="form-label fw-semibold small">Username</label>
+          <input type="text" class="form-control" id="username" name="username" placeholder="priya_garba" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold small">Email Address</label>
+          <input type="email" class="form-control" id="email" name="email" placeholder="priya@example.com" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label fw-semibold small">Password (Min. 6 chars)</label>
+          <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" minlength="6" required>
+        </div>
+
+        <div class="mb-4">
+          <label for="confirm_password" class="form-label fw-semibold small">Confirm Password</label>
+          <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="••••••••" minlength="6" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary-custom w-100 py-2 mb-3">
+          Create Account
+        </button>
+
+        <div class="text-center small text-muted">
+          Already registered? 
+          <a href="{{ url_for('auth.login') }}" class="text-primary fw-bold text-decoration-none">Sign In Here</a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

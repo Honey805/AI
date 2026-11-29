@@ -1,0 +1,534 @@
+{% extends 'base.html' %}
+
+{% block title %}Outfit Preference Wizard — Navratri AI Stylist{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-light">
+  <div class="container" style="max-width: 900px;">
+    
+    <div class="text-center mb-4">
+      <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-2">Step-by-Step AI Personalization</span>
+      <h2 class="fw-bold mb-1">Navratri Outfit Preference Wizard</h2>
+      <p class="text-muted small">Configure your celebration details below. Our content-based ML model will rank the top 5 compatible outfits.</p>
+    </div>
+
+    <!-- Wizard Progress Tracker (11 Steps) -->
+    <div class="wizard-progress my-4">
+      <div class="wizard-progress-bar" id="wizardProgressBar" style="width: 0%;"></div>
+      {% for s_num, s_title in [
+        (1, 'Day & Year'), (2, 'Gender'), (3, 'Outfit Type'), (4, 'Event'),
+        (5, 'Venue'), (6, 'Budget'), (7, 'Colour'), (8, 'Style'),
+        (9, 'Comfort'), (10, 'Weather'), (11, 'Review')
+      ] %}
+        <div class="step-node {% if s_num == 1 %}active{% endif %}" data-step="{{ s_num }}">
+          <div class="step-circle">{{ s_num }}</div>
+          <span class="step-label">{{ s_title }}</span>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Wizard Form Card -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 p-md-5">
+      <form id="recommendationWizardForm" method="POST" action="{{ url_for('recommendations.recommend') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <!-- STEP 1: Navratri Day & Year -->
+        <div class="wizard-step-section" data-step="1">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Step 1: Navratri Day &amp; Year</h4>
+            <span class="badge bg-light text-muted border">Step 1 of 11</span>
+          </div>
+          <p class="text-muted small mb-4">Select the festival year and specific Navratri celebration day to synchronize traditional auspicious colours.</p>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-5">
+              <label for="festivalYearSelect" class="form-label fw-semibold">Festival Year</label>
+              <select class="form-select rounded-3 py-2" id="festivalYearSelect" name="festival_year">
+                {% for y in years %}
+                  <option value="{{ y }}" {% if y == 2026 %}selected{% endif %}>Navratri {{ y }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-7">
+              <!-- Live Day Colour Swatch Preview Box -->
+              <label class="form-label fw-semibold">Auspicious Tradition Day Colour</label>
+              <div class="p-3 rounded-3 border d-flex align-items-center gap-3 bg-light">
+                <div id="dayColorSwatch" class="rounded-circle shadow-sm" style="width: 44px; height: 44px; background-color: {{ initial_color.colour_hex }}; border: 3px solid #ffffff;"></div>
+                <div>
+                  <h6 class="fw-bold mb-0" id="dayColorName">{{ initial_color.colour_name }}</h6>
+                  <span class="text-muted small" id="dayColorDesc">{{ initial_color.description }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <label class="form-label fw-semibold mb-2">Select Celebration Day (Day 1 to 9)</label>
+          <div class="row row-cols-3 row-cols-md-9 g-2 mb-4">
+            {% for d in range(1, 10) %}
+              <div class="col">
+                <label class="option-card-label">
+                  <input type="radio" name="navratri_day" value="{{ d }}" {% if d == 1 %}checked{% endif %} required>
+                  <div class="option-card py-2 px-1">
+                    <span class="fw-bold fs-5 text-dark">D{{ d }}</span>
+                    <span class="small text-muted" style="font-size: 0.72rem;">Day {{ d }}</span>
+                  </div>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-end mt-4">
+            <button type="button" class="btn btn-primary-custom btn-next-step">
+              Next: Gender Fit <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Gender Compatibility -->
+        <div class="wizard-step-section d-none" data-step="2">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Step 2: Gender Compatibility</h4>
+            <span class="badge bg-light text-muted border">Step 2 of 11</span>
+          </div>
+          <p class="text-muted small mb-4">Used as a clothing-catalog compatibility preference to filter suitable cuts and sizes.</p>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="option-card-label">
+                <input type="radio" name="gender" value="Female" checked required>
+                <div class="option-card p-4">
+                  <i class="bi bi-gender-female text-primary mb-2"></i>
+                  <h6 class="fw-bold text-dark mb-1">Female</h6>
+                  <span class="text-muted small">Chaniya Choli, Lehenga, Fusion Skirts, Anarkalis</span>
+                </div>
+              </label>
+            </div>
+            <div class="col-md-4">
+              <label class="option-card-label">
+                <input type="radio" name="gender" value="Male" required>
+                <div class="option-card p-4">
+                  <i class="bi bi-gender-male text-primary mb-2"></i>
+                  <h6 class="fw-bold text-dark mb-1">Male</h6>
+                  <span class="text-muted small">Flared Kediyu, Kurta Dhoti, Bandhgala, Jackets</span>
+                </div>
+              </label>
+            </div>
+            <div class="col-md-4">
+              <label class="option-card-label">
+                <input type="radio" name="gender" value="Unisex" required>
+                <div class="option-card p-4">
+                  <i class="bi bi-gender-ambiguous text-primary mb-2"></i>
+                  <h6 class="fw-bold text-dark mb-1">Unisex / All</h6>
+                  <span class="text-muted small">Ethnic Overcoats, Kutch Waistcoats, Khadi Ensembles</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-custom btn-prev-step"><i class="bi bi-arrow-left me-1"></i> Back</button>
+            <button type="button" class="btn btn-primary-custom btn-next-step">Next: Outfit Type <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Outfit Type -->
+        <div class="wizard-step-section d-none" data-step="3">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Step 3: Preferred Outfit Category</h4>
+            <span class="badge bg-light text-muted border">Step 3 of 11</span>
+          </div>
+          <p class="text-muted small mb-4">Select the garment silhouette that matches your festive vision.</p>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="option-card-label">
+                <input type="radio" name="outfit_type" value="Traditional" {% if preselected_category|default('Traditional') == 'Traditional' %}checked{% endif %} required>
+                <div class="option-card p-3 text-start align-items-start">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-flower1 fs-4 text-primary m-0"></i>
+                    <h6 class="fw-bold text-dark mb-0">Traditional</h6>
+                  </div>
+                  <span class="text-muted small">Authentic Gujarati Kediyu &amp; Chorno, Full Flared Mirror Chaniya Choli, Bandhani Ghaghras.</span>
+                </div>
+              </label>
+            </div>
+            <div class="col-md-6">
+              <label class="option-card-label">
+                <input type="radio" name="outfit_type" value="Indo-Western" {% if preselected_category == 'Indo-Western' %}checked{% endif %} required>
+                <div class="option-card p-3 text-start align-items-start">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-gem fs-4 text-primary m-0"></i>
+                    <h6 class="fw-bold text-dark mb-0">Indo-Western</h6>
+                  </div>
+                  <span class="text-muted small">Tiered Organza Skirt &amp; Bustier, Asymmetric Draped Kurtas, Modern Cowl Silhouettes.</span>
+                </div>
+              </label>
+            </div>
+            <div class="col-md-6">
+              <label class="option-card-label">
+                <input type="radio" name="outfit_type" value="Fusion" {% if preselected_category == 'Fusion' %}checked{% endif %} required>
+                <div class="option-card p-3 text-start align-items-start">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-lightning-charge fs-4 text-primary m-0"></i>
+                    <h6 class="fw-bold text-dark mb-0">Fusion</h6>
+                  </div>
+                  <span class="text-muted small">Boho Mirror Jacket over Palazzos, Bandhej Overcoats, Hand-Embroidered Koti Sets.</span>
+                </div>
+              </label>
+            </div>
+            <div class="col-md-6">
+              <label class="option-card-label">
+                <input type="radio" name="outfit_type" value="Western" {% if preselected_category == 'Western' %}checked{% endif %} required>
+                <div class="option-card p-3 text-start align-items-start">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-suit-heart fs-4 text-primary m-0"></i>
+                    <h6 class="fw-bold text-dark mb-0">Western Festive</h6>
+                  </div>
+                  <span class="text-muted small">Flowing Floor-Length Anarkalis, Minimalist Monochrome Kurtas, Organza Accents.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-custom btn-prev-step"><i class="bi bi-arrow-left me-1"></i> Back</button>
+            <button type="button" class="btn btn-primary-custom btn-next-step">Next: Event Type <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Event Type -->
+        <div class="wizard-step-section d-none" data-step="4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Step 4: Celebration Event Type</h4>
+            <span class="badge bg-light text-muted border">Step 4 of 11</span>
+          </div>
+          <p class="text-muted small mb-4">Event formality and dance intensity directly influence fabric and movement weights.</p>
+
+          <div class="row g-3 mb-4">
+            {% for ev in [
+              ('Traditional Garba', 'High-energy circular Garba dancing with rapid steps'),
+              ('Dandiya Night', 'Fast-paced dandiya stick dancing requiring free arms'),
+              ('College Navratri', 'Youth fest with trendy, photogenic festive wear'),
+              ('Family Celebration', 'Intimate puja, evening aarti, and family gatherings'),
+              ('Navratri Party', 'Modern club or private lounge celebratory evening'),
+              ('Corporate or Professional Event', 'Refined, polished ethnic festive business setting')
+            ] %}
+              <div class="col-md-6">
+                <label class="option-card-label">
+                  <input type="radio" name="event_type" value="{{ ev[0] }}" {% if loop.first %}checked{% endif %} required>
+                  <div class="option-card p-3 text-start align-items-start">
+                    <h6 class="fw-bold text-dark mb-1">{{ ev[0] }}</h6>
+                    <span class="text-muted small">{{ ev[1] }}</span>
+                  </div>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-custom btn-prev-step"><i class="bi bi-arrow-left me-1"></i> Back</button>
+            <button type="button" class="btn btn-primary-custom btn-next-step">Next: Venue <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- STEP 5: Venue -->
+        <div class="wizard-step-section d-none" data-step="5">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Step 5: Venue Setting</h4>
+            <span class="badge bg-light text-muted border">Step 5 of 11</span>
+          </div>
+          <p class="text-muted small mb-4">Venue impacts footwear compatibility, breathability, and garment weight.</p>
+
+          <div class="row g-3 mb-4">
+            {% for ven in [
+              ('Outdoor Ground', 'Dust-resistant breathable fabrics, flat mojari friendly'),
+              ('Open-Air Festival', 'Spacious festival lawns with breeze and movement'),
+              ('Indoor Hall', 'Air-conditioned auditorium or community hall'),
+              ('College Campus', 'Vibrant open grounds and college amphitheaters'),
+              ('Banquet Hall', 'Air-conditioned luxury ballroom suited for royal silks'),
+              ('Club or Party Venue', 'Contemporary lighting, modern trendy cuts'),
+              ('Home Celebration', 'Relaxed, lightweight, family-centric celebratory ease')
+            ] %}
+              <div class="col-md-6">
+                <label class="option-card-label">
+                  <input type="radio" name="venue" value="{{ ven[0] }}" {% if loop.first %}checked{% endif %} required>
+                  <div class="option-card p-3 text-start align-items-start">
+                    <h6 class="fw-bold text-dark mb-1">{{ ven[0] }}</h6>
+                    <span class="text-muted small">{{ ven[1] }}</span>
+                  </div>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-custom btn-prev-step"><i class="bi bi-arrow-left me-1"></i> Back</button>
+            <button type="button" class="btn btn-primary-custom btn-next-step">Next: Budget <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- STEP 6: Budget Range (Hard Constraint) -->
+        <div class="wizard-step-section d-none" data-step="6">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Step 6: Budget Range</h4>
+            <span class="badge bg-light text-muted border">Step 6 of 11</span>
+          </div>
+          <p class="text-muted small mb-4">Applied as a genuine constraint. Outfits exceeding your maximum budget are never recommended.</p>
+
+          <label class="form-label fw-semibold">Quick Budget Tiers</label>
+          <div class="row g-2 mb-4">
+            {% for tier in [
+              'Under ₹500', '₹500–₹1,000', '₹1,000–₹2,000',
+              '₹2,000–₹3,000', '₹3,000–₹5,000', 'Above ₹5,000'
+            ] %}
+              <div class="col-6 col-md-4">
+                <label class="option-card-label">
+                  <input type="radio" name="budget_tier" value="{{ tier }}" {% if tier == '₹1,000–₹2,000' %}checked{% endif %}>
+                  <div class="option-card py-3">
+                    <span class="fw-bold text-dark">{{ tier }}</span>
+                  </div>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- Custom Budget Inputs -->
+          <div class="p-3 bg-light rounded-3 border mb-4" id="customBudgetBox">
+            <h6 class="fw-bold mb-3"><i class="bi bi-currency-rupee text-primary"></i> Custom Budget Ceiling (Hard Constraint)</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small text-muted">Minimum Budget: <span class="fw-bold text-dark" id="minBudgetVal">₹1,000</span></label>
+                <input type="range" class="form-range" id="customMinBudget" name="custom_min_budget" min="0" max="6000" step="250" value="1000">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small text-muted">Maximum Budget: <span class="fw-bold text-primary" id="maxBudgetVal">₹2,000</span></label>
+                <input type="range" class="form-range" id="customMaxBudget" name="custom_max_budget" min="500" max="10000" step="250" value="2000">
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-custom btn-prev-step"><i class="bi bi-arrow-left me-1"></i> Back</button>
+            <button type="button" class="btn btn-primary-custom btn-next-step">Next: Colour <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- STEP 7: Preferred Colour -->
+        <div class="wizard-step-section d-none" data-step="7">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Step 7: Preferred Outfit Colour</h4>
+            <span class="badge bg-light text-muted border">Step 7 of 11</span>
+          </div>
+          <p class="text-muted small mb-4">Choose the official tradition colour for your selected day, or specify a personal preference.</p>
+
+          <div class="mb-4">
+            <label class="option-card-label">
+              <input type="radio" name="preferred_colour" value="Day Colour" checked required>
+              <div class="option-card p-3 text-start align-items-start border-primary bg-primary-subtle">
+                <h6 class="fw-bold text-primary mb-0" id="officialDayColorLabel">
+                  <i class="bi bi-check-circle-fill me-1"></i> Official Day Tradition Colour
+                </h6>
+                <span class="text-muted small">Prioritizes outfits honoring the designated spiritual day colour.</span>
+              </div>
+            </label>
+          </div>
+
+          <label class="form-label fw-semibold mb-2">Or Choose a Specific Colour Hue</label>
+          <div class="row row-cols-2 row-cols-md-4 g-2 mb-4">
+            {% for c_name, c_hex in [
+              ('Yellow', '#EAB308'), ('Green', '#16A34A'), ('Grey', '#64748B'),
+              ('Orange', '#EA580C'), ('White', '#F8FAFC'), ('Red', '#DC2626'),
+              ('Royal Blue', '#2563EB'), ('Pink', '#EC4899'), ('Purple', '#9333EA'),
+              ('Black', '#1E293B'), ('Multicolour', '#F59E0B')
+            ] %}
+              <div class="col">
+                <label class="option-card-label">
+                  <input type="radio" name="preferred_colour" value="{{ c_name }}">
+                  <div class="option-card py-2 px-3 d-flex flex-row align-items-center gap-2">
+                    <span class="color-dot" style="background-color: {{ c_hex }}; width: 14px; height: 14px;"></span>
+                    <span class="fw-semibold small text-dark">{{ c_name }}</span>
+                  </div>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-custom btn-prev-step"><i class="bi bi-arrow-left me-1"></i> Back</button>
+            <button type="button" class="btn btn-primary-custom btn-next-step">Next: Fashion Style <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- STEP 8: Fashion Style -->
+        <div class="wizard-step-section d-none" data-step="8">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Step 8: Fashion Aesthetic &amp; Style</h4>
+            <span class="badge bg-light text-muted border">Step 8 of 11</span>
+          </div>
+          <p class="text-muted small mb-4">Define your personal festive fashion personality.</p>
+
+          <div class="row g-3 mb-4">
+            {% for st in [
+              ('Traditional Gujarati', 'Authentic Rabari stitches, pompom laces, cowrie shells, and flared cuts'),
+              ('Modern and Trendy', 'Clean contemporary drapes, asymmetric silhouettes, sleek jackets'),
+              ('Royal and Premium', 'Opulent Banarasi zari, heavy velvet accents, rich brocade weaves'),
+              ('Simple and Elegant', 'Graceful subdued prints, classic lines, tasteful minimal borders'),
+              ('Bold and Festive', 'Vibrant contrasting hues, mirror embellishments, statement pieces'),
+              ('Minimalist', 'Pure monochrome cottons, organic weaves, understated elegance')
+            ] %}
+              <div class="col-md-6">
+                <label class="option-card-label">
+                  <input type="radio" name="fashion_style" value="{{ st[0] }}" {% if loop.first %}checked{% endif %} required>
+                  <div class="option-card p-3 text-start align-items-start">
+                    <h6 class="fw-bold text-dark mb-1">{{ st[0] }}</h6>
+                    <span class="text-muted small">{{ st[1] }}</span>
+                  </div>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-custom btn-prev-step"><i class="bi bi-arrow-left me-1"></i> Back</button>
+            <button type="button" class="btn btn-primary-custom btn-next-step">Next: Comfort Priority <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- STEP 9: Comfort Preference -->
+        <div class="wizard-step-section d-none" data-step="9">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Step 9: Comfort Preference</h4>
+            <span class="badge bg-light text-muted border">Step 9 of 11</span>
+          </div>
+          <p class="text-muted small mb-4">Garba involves hours of non-stop dance. Let us prioritize your physical comfort.</p>
+
+          <div class="row g-3 mb-4">
+            {% for cmf in [
+              ('Maximum Freedom of Movement', 'Wide flares, breathable pleats, unrestricted arm movement'),
+              ('Lightweight and Comfortable', 'Featherlight mulmul and flex cottons for endurance'),
+              ('Breathable Fabric', 'Natural organic weaves preventing perspiration on outdoor grounds'),
+              ('Regular Comfort', 'Balanced festive silhouette with standard fit and lining'),
+              ('Heavy Embroidery', 'Rich structured garments where visual grandiosity is paramount')
+            ] %}
+              <div class="col-md-6">
+                <label class="option-card-label">
+                  <input type="radio" name="comfort_preference" value="{{ cmf[0] }}" {% if loop.first %}checked{% endif %} required>
+                  <div class="option-card p-3 text-start align-items-start">
+                    <h6 class="fw-bold text-dark mb-1">{{ cmf[0] }}</h6>
+                    <span class="text-muted small">{{ cmf[1] }}</span>
+                  </div>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-custom btn-prev-step"><i class="bi bi-arrow-left me-1"></i> Back</button>
+            <button type="button" class="btn btn-primary-custom btn-next-step">Next: Weather <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- STEP 10: Weather Preference -->
+        <div class="wizard-step-section d-none" data-step="10">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Step 10: Weather Conditions</h4>
+            <span class="badge bg-light text-muted border">Step 10 of 11</span>
+          </div>
+          <p class="text-muted small mb-4">Expected weather during the evening Garba session.</p>
+
+          <div class="row g-3 mb-4">
+            {% for wt in [
+              ('Normal Weather', 'Standard pleasant autumn festive climate', 'bi-brightness-high'),
+              ('Hot Weather', 'Warm humid night requiring breathable pure cottons', 'bi-sun'),
+              ('Cool Weather', 'Chilly breeze where layered jackets and silks shine', 'bi-thermometer-snow'),
+              ('Rainy Conditions', 'Quick-dry georgettes with higher ankle hemline', 'bi-cloud-rain'),
+              ('Not Sure', 'General versatile festive fabrics', 'bi-question-circle')
+            ] %}
+              <div class="col-md-4">
+                <label class="option-card-label">
+                  <input type="radio" name="weather_preference" value="{{ wt[0] }}" {% if loop.first %}checked{% endif %}>
+                  <div class="option-card p-3">
+                    <i class="bi {{ wt[2] }} fs-4 mb-2"></i>
+                    <h6 class="fw-bold text-dark mb-1">{{ wt[0] }}</h6>
+                    <span class="text-muted small">{{ wt[1] }}</span>
+                  </div>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-custom btn-prev-step"><i class="bi bi-arrow-left me-1"></i> Back</button>
+            <button type="button" class="btn btn-primary-custom btn-next-step">Next: Review &amp; Optional <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- STEP 11: Additional Preferences & Review -->
+        <div class="wizard-step-section d-none" data-step="11">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Step 11: Review Preferences &amp; Optional Notes</h4>
+            <span class="badge bg-light text-muted border">Final Step</span>
+          </div>
+          <p class="text-muted small mb-3">Review your submitted parameters. You may add optional style notes or fabric preferences.</p>
+
+          <!-- Review Summary Box -->
+          <div class="mb-4" id="reviewSummaryContainer">
+            <!-- Dynamically populated by JS -->
+          </div>
+
+          <!-- Optional Accordion for Additional Details -->
+          <div class="accordion mb-4" id="optionalPrefsAccordion">
+            <div class="accordion-item rounded-3 border">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-semibold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#optionalFields">
+                  <i class="bi bi-plus-circle me-2 text-primary"></i> Optional Style Specs (Fabric, Sleeve, Footwear)
+                </button>
+              </h2>
+              <div id="optionalFields" class="accordion-collapse collapse" data-bs-parent="#optionalPrefsAccordion">
+                <div class="accordion-body">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">Preferred Fabric (Optional)</label>
+                      <input type="text" class="form-control" name="preferred_fabric" placeholder="e.g. Pure Cotton, Silk Blend, Georgette">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">Sleeve Style (Optional)</label>
+                      <input type="text" class="form-control" name="sleeve_style" placeholder="e.g. Sleeveless, Elbow-length, Full flared">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">Footwear Preference</label>
+                      <input type="text" class="form-control" name="footwear_preference" placeholder="e.g. Traditional Mojari, Flat Juttis, Loafers">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">Embroidery Preference</label>
+                      <input type="text" class="form-control" name="embroidery_preference" placeholder="e.g. Authentic Mirror Work, Minimal Accents">
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label small fw-semibold">Additional Style Notes</label>
+                      <textarea class="form-control" name="style_notes" rows="2" placeholder="Any special requirements or accessories you already own..."></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-4 pt-2">
+            <button type="button" class="btn btn-outline-custom btn-prev-step"><i class="bi bi-arrow-left me-1"></i> Back</button>
+            <button type="submit" class="btn btn-primary-custom btn-lg d-inline-flex align-items-center gap-2">
+              <i class="bi bi-stars"></i>
+              <span>Generate AI Recommendations</span>
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/recommendation_form.js') }}"></script>
+{% endblock %}

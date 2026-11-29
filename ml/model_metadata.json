@@ -1,0 +1,98 @@
+{
+  "version_tag": "v1.2.0-navratri-cbf",
+  "algorithm_name": "Content-Based Multi-Criteria Vector Space with Cosine Similarity",
+  "n_samples": 187,
+  "feature_dim": 48,
+  "trained_at": "2026-11-27 16:32:02",
+  "feature_slices": {
+    "color": [
+      0,
+      14
+    ],
+    "category": [
+      14,
+      18
+    ],
+    "budget": [
+      18,
+      21
+    ],
+    "event_venue": [
+      21,
+      34
+    ],
+    "style": [
+      34,
+      40
+    ],
+    "comfort": [
+      40,
+      45
+    ],
+    "gender": [
+      45,
+      48
+    ]
+  },
+  "vocabularies": {
+    "colors": [
+      "Yellow",
+      "Green",
+      "Grey",
+      "Orange",
+      "White",
+      "Red",
+      "Royal Blue",
+      "Pink",
+      "Purple",
+      "Black",
+      "Multicolour",
+      "Blue",
+      "Gold",
+      "Silver"
+    ],
+    "events": [
+      "Traditional Garba",
+      "Dandiya Night",
+      "College Navratri",
+      "Family Celebration",
+      "Navratri Party",
+      "Corporate or Professional Event"
+    ],
+    "venues": [
+      "Indoor Hall",
+      "Outdoor Ground",
+      "Open-Air Festival",
+      "College Campus",
+      "Banquet Hall",
+      "Club or Party Venue",
+      "Home Celebration"
+    ],
+    "categories": [
+      "Traditional",
+      "Indo-Western",
+      "Western",
+      "Fusion"
+    ],
+    "styles": [
+      "Simple and Elegant",
+      "Traditional Gujarati",
+      "Modern and Trendy",
+      "Royal and Premium",
+      "Minimalist",
+      "Bold and Festive"
+    ],
+    "comforts": [
+      "Lightweight and Comfortable",
+      "Regular Comfort",
+      "Heavy Embroidery",
+      "Breathable Fabric",
+      "Maximum Freedom of Movement"
+    ],
+    "genders": [
+      "Female",
+      "Male",
+      "Unisex"
+    ]
+  }
+}

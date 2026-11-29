@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+    <linearGradient id="primaryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EAB308" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+    <radialGradient id="mirrorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.2" />
+    </radialGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="500" rx="16" fill="url(#bgGrad)"/>
+  
+  <!-- Festive Arch Pattern -->
+  <path d="M 40,80 Q 200,10 360,80 L 360,470 Q 200,490 40,470 Z" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-opacity="0.3" stroke-dasharray="4,4"/>
+  <circle cx="200" cy="50" r="18" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+  <circle cx="200" cy="50" r="4" fill="#f59e0b"/>
+
+  <!-- Dandiya / Garba Accent Sticks in Background -->
+  <line x1="80" y1="120" x2="320" y2="340" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" opacity="0.25"/>
+  <line x1="320" y1="120" x2="80" y2="340" stroke="#f97316" stroke-width="4" stroke-linecap="round" opacity="0.25"/>
+
+  <!-- Main Fashion Silhouette Card -->
+  <g filter="url(#shadow)" transform="translate(60, 90)">
+    <!-- Base Mannequin / Outfit Silhouette -->
+    <!-- Garment Top -->
+    <path d="M 100,30 L 180,30 L 220,100 L 180,120 L 160,80 L 160,160 L 120,160 L 120,80 L 100,120 L 60,100 Z" fill="url(#primaryGrad)" />
+    
+    <!-- Garment Bottom (Flare for Female/Kediyu or Pants for Male) -->
+    <path d="M 120,160 L 160,160 L 180,300 L 150,300 L 140,210 L 130,300 L 100,300 Z" fill="url(#primaryGrad)" />
+    
+    <!-- Mirror Work Embellishments -->
+    <circle cx="140" cy="50" r="7" fill="url(#mirrorGlow)" stroke="#f59e0b" stroke-width="1.5"/>
+    <circle cx="110" cy="70" r="5" fill="url(#mirrorGlow)" stroke="#f59e0b" stroke-width="1"/>
+    <circle cx="170" cy="70" r="5" fill="url(#mirrorGlow)" stroke="#f59e0b" stroke-width="1"/>
+    <circle cx="140" cy="110" r="6" fill="url(#mirrorGlow)" stroke="#f59e0b" stroke-width="1.2"/>
+    <circle cx="100" cy="220" r="8" fill="url(#mirrorGlow)" stroke="#f59e0b" stroke-width="1.5"/>
+    <circle cx="140" cy="240" r="9" fill="url(#mirrorGlow)" stroke="#f59e0b" stroke-width="1.5"/>
+    <circle cx="180" cy="220" r="8" fill="url(#mirrorGlow)" stroke="#f59e0b" stroke-width="1.5"/>
+    <circle cx="140" cy="280" r="7" fill="url(#mirrorGlow)" stroke="#f59e0b" stroke-width="1.5"/>
+    <circle cx="75" cy="285" r="6" fill="url(#mirrorGlow)" stroke="#f59e0b" stroke-width="1.2"/>
+    <circle cx="205" cy="285" r="6" fill="url(#mirrorGlow)" stroke="#f59e0b" stroke-width="1.2"/>
+    
+    <!-- Festive Border Trim -->
+    <rect x="50" y="295" width="180" height="8" rx="2" fill="#f59e0b" opacity="0.9"/>
+  </g>
+
+  <!-- Tag Pills on Bottom -->
+  <g transform="translate(30, 415)">
+    <rect width="100" height="26" rx="13" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-width="0.5"/>
+    <text x="50" y="17" fill="#f8fafc" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle">Western</text>
+  </g>
+  <g transform="translate(140, 415)">
+    <rect width="80" height="26" rx="13" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-width="0.5"/>
+    <text x="40" y="17" fill="#f8fafc" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle">Male</text>
+  </g>
+  <g transform="translate(230, 415)">
+    <rect width="140" height="26" rx="13" fill="#ea580c" fill-opacity="0.3" stroke="#ea580c" stroke-width="0.8"/>
+    <text x="70" y="17" fill="#fdba74" font-family="Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle">Navratri AI Stylist</text>
+  </g>
+
+  <!-- Title Bottom Ribbon -->
+  <rect x="20" y="452" width="360" height="36" rx="8" fill="#030712" fill-opacity="0.75" />
+  <text x="200" y="475" fill="#f8fafc" font-family="Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Yellow &amp; Red Minimalist Monochrome Kurta P</text>
+</svg>

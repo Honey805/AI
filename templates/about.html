@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Academic Project Overview &amp; Architecture — Navratri AI Stylist{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-light">
+  <div class="container" style="max-width: 960px;">
+
+    <div class="text-center mb-5">
+      <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-2">College Project &amp; Viva Documentation</span>
+      <h2 class="fw-bold mb-2">Navratri AI Stylist System Architecture</h2>
+      <p class="text-secondary mx-auto" style="max-width: 650px;">
+        A comprehensive overview of the machine-learning methodology, mathematical similarity formulations, database schema, and academic engineering decisions.
+      </p>
+    </div>
+
+    <!-- Methodology Card -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 p-md-5 mb-4">
+      <h3 class="fw-bold mb-3 text-dark"><i class="bi bi-cpu text-primary me-2"></i> Machine Learning Methodology</h3>
+      <p class="text-secondary leading-relaxed">
+        The <strong>Navratri AI Stylist</strong> implements a <em>Content-Based Recommendation System</em> operating over a multi-dimensional feature vector space. Unlike opaque deep learning models that act as black boxes or naive rule-based filters that fail to generalize, this system combines rigorous feature representation, normalized price distances, and weighted cosine similarity with an <strong>Explainable AI (XAI)</strong> diagnostic layer.
+      </p>
+
+      <div class="p-3 bg-light rounded-3 border mb-4">
+        <h6 class="fw-bold text-dark mb-2">1. Vector Space Representation ($\vec{x}_i \in \mathbb{R}^{48}$)</h6>
+        <p class="small text-muted mb-2">
+          Each catalog outfit $i$ and user query $u$ is mapped into a 48-dimensional continuous vector space:
+        </p>
+        <div class="bg-dark text-light p-3 rounded font-monospace small mb-2 overflow-auto">
+          vec = [ Color_Vec(14) | Category_Vec(4) | Scaled_Budget(3) | Event_Venue_Vec(13) | Style_Vec(6) | Comfort_Vec(5) | Gender_Vec(3) ]
+        </div>
+        <ul class="small text-muted mb-0">
+          <li><strong>Multi-Hot Encoding:</strong> Applied for multi-label festive attributes (compatible colours, suitable events, venues).</li>
+          <li><strong>MinMax Feature Scaling:</strong> Normalizes price extremes $[min\_price, max\_price, avg\_price]$ to $[0, 1]$.</li>
+          <li><strong>One-Hot Encodings:</strong> Encodes discrete categories (silhouettes, styles, comfort priorities).</li>
+        </ul>
+      </div>
+
+      <div class="p-3 bg-light rounded-3 border mb-4">
+        <h6 class="fw-bold text-dark mb-2">2. Multi-Criteria Similarity &amp; Scoring Function</h6>
+        <p class="small text-muted mb-2">
+          For any candidate satisfying hard constraints (gender fit, maximum budget ceiling, active status), the composite compatibility score is computed as:
+        </p>
+        <div class="bg-dark text-light p-3 rounded font-monospace small mb-2 overflow-auto">
+          CompositeScore = (w_c · S_color + w_t · S_type + w_b · S_budget + w_ev · S_event_venue + w_s · S_style + w_cf · S_comfort) / Σ w
+        </div>
+        <p class="small text-muted mb-0">
+          Where individual similarities $S_k$ utilize normalized cosine similarity $S_k = \frac{\vec{u}_k \cdot \vec{v}_k}{\|\vec{u}_k\| \|\vec{v}_k\|}$, and weights default to <strong>25% Colour, 20% Outfit Type, 20% Budget, 15% Event &amp; Venue, 10% Style, 10% Comfort</strong>.
+        </p>
+      </div>
+
+      <div class="p-3 bg-light rounded-3 border">
+        <h6 class="fw-bold text-dark mb-2">3. Hard Constraints Applied Prior to Ranking</h6>
+        <ul class="small text-muted mb-0">
+          <li><strong>Budget Rule:</strong> $\min(outfit.price) \le user.max\_budget$ (Outfits exceeding maximum budget are excluded).</li>
+          <li><strong>Gender Compatibility:</strong> Restricts clothing catalog candidates to compatible silhouettes (Female $\to$ Female/Unisex; Male $\to$ Male/Unisex).</li>
+          <li><strong>Catalog Availability:</strong> Excludes deactivated or out-of-stock items ($is\_available = 1$).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Empirical Evaluation Card -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 p-md-5 mb-4">
+      <h3 class="fw-bold mb-3 text-dark"><i class="bi bi-graph-up-arrow text-primary me-2"></i> Empirical Evaluation &amp; Benchmark Metrics</h3>
+      <p class="text-secondary leading-relaxed">
+        To demonstrate academic rigor during college evaluation and viva examinations, the application contains a dedicated evaluation testbench (<code>ml/evaluate_model.py</code>) running across 6 standardized user personas.
+      </p>
+
+      <div class="table-responsive">
+        <table class="table table-bordered mb-0 align-middle small">
+          <thead class="bg-light">
+            <tr>
+              <th>Evaluation Metric</th>
+              <th>Measured Value</th>
+              <th>Academic Definition &amp; Significance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="fw-bold">Precision@5</td>
+              <td class="fw-bold text-success">1.0000 (100%)</td>
+              <td>Fraction of the top 5 recommended outfits that strictly satisfy ground truth requirements and constraints.</td>
+            </tr>
+            <tr>
+              <td class="fw-bold">Recall@5</td>
+              <td class="fw-bold text-dark">0.1323 (13.2%)</td>
+              <td>Coverage of the overall catalog relevant items retrieved within the top 5 positions (constrained by small $K=5$).</td>
+            </tr>
+            <tr>
+              <td class="fw-bold">NDCG@5</td>
+              <td class="fw-bold text-primary">1.0000 (100%)</td>
+              <td>Normalized Discounted Cumulative Gain penalizing irrelevant items positioned near the top of the recommendation list.</td>
+            </tr>
+            <tr>
+              <td class="fw-bold">MRR</td>
+              <td class="fw-bold text-dark">1.0000</td>
+              <td>Mean Reciprocal Rank, verifying that the rank of the first highly compatible outfit is at position 1 ($1/1 = 1.0$).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Academic Documentation Links -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 p-md-5">
+      <h3 class="fw-bold mb-3 text-dark"><i class="bi bi-journal-text text-primary me-2"></i> College Submission Documentation Files</h3>
+      <p class="text-secondary leading-relaxed mb-4">
+        Complete markdown reports and presentation materials are included directly in the <code>docs/</code> repository folder:
+      </p>
+      
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="p-3 bg-light rounded-3 border h-100">
+            <h6 class="fw-bold mb-1 text-dark"><i class="bi bi-file-earmark-text text-primary me-1"></i> Project Report</h6>
+            <span class="text-muted small d-block mb-2"><code>docs/project_report.md</code></span>
+            <span class="small text-secondary">Complete college project report with abstract, ER diagram, mathematical formulas, and testing.</span>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 bg-light rounded-3 border h-100">
+            <h6 class="fw-bold mb-1 text-dark"><i class="bi bi-easel text-primary me-1"></i> Presentation Outline</h6>
+            <span class="text-muted small d-block mb-2"><code>docs/presentation_outline.md</code></span>
+            <span class="small text-secondary">Slide-by-slide structure for PowerPoint / Viva demonstration defense.</span>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 bg-light rounded-3 border h-100">
+            <h6 class="fw-bold mb-1 text-dark"><i class="bi bi-patch-question text-primary me-1"></i> Viva Questions &amp; Answers</h6>
+            <span class="text-muted small d-block mb-2"><code>docs/viva_questions.md</code></span>
+            <span class="small text-secondary">30+ viva examination questions with model answers covering ML, database, and Flask.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}

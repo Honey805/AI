@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Navratri Colour Calendar — Navratri AI Stylist{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="py-4 bg-light">
+  <div class="container-fluid px-lg-5">
+
+    <!-- Header & Year Selector -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom gap-3">
+      <div>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-1 small">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Calendar</li>
+          </ol>
+        </nav>
+        <h2 class="fw-bold mb-0">Navratri Day-Wise Colour Calendar</h2>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <label for="yearSelector" class="fw-semibold small text-muted text-nowrap">Festival Year:</label>
+        <select id="yearSelector" class="form-select form-select-sm" onchange="window.location.href='{{ url_for('admin.calendar') }}?year=' + this.value;">
+          {% for y in years %}
+            <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>Navratri {{ y }}</option>
+          {% endfor %}
+        </select>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-dark btn-sm ms-2">
+          Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Live 9-Day Calendar Preview Grid -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 mb-4">
+      <h5 class="fw-bold mb-3">Live Visual Preview for Navratri {{ selected_year }}</h5>
+      <div class="row row-cols-1 row-cols-sm-3 row-cols-lg-9 g-2 text-center">
+        {% for day in days %}
+          <div class="col">
+            <div class="p-3 rounded-3 border h-100" style="background-color: #fafafa; border-top: 5px solid {{ day.colour_hex }} !important;">
+              <span class="badge bg-light text-dark fw-bold mb-1">Day {{ day.navratri_day }}</span>
+              <div class="mx-auto my-2 rounded-circle shadow-sm" style="width: 32px; height: 32px; background-color: {{ day.colour_hex }}; border: 2px solid #ffffff;"></div>
+              <strong class="d-block text-dark small">{{ day.colour_name }}</strong>
+              <span class="text-muted" style="font-size: 0.7rem;">{{ day.colour_hex }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Calendar Table with Edit Actions -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden p-0 mb-5">
+      <div class="p-4 border-bottom">
+        <h5 class="fw-bold mb-0">Configure Day Traditions &amp; Hex Codes</h5>
+        <span class="text-muted small">Update colour codes or theological descriptions for Navratri {{ selected_year }}.</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="bg-light">
+            <tr>
+              <th class="ps-4">Day</th>
+              <th>Swatch</th>
+              <th>Colour Name</th>
+              <th>Hex Code</th>
+              <th>Cultural Significance &amp; Deity</th>
+              <th>Source Reference</th>
+              <th class="text-end pe-4">Edit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for day in days %}
+              <tr>
+                <td class="ps-4 fw-bold">Day {{ day.navratri_day }}</td>
+                <td>
+                  <div class="rounded-circle shadow-sm" style="width: 28px; height: 28px; background-color: {{ day.colour_hex }}; border: 1.5px solid #ffffff;"></div>
+                </td>
+                <td class="fw-bold text-dark">{{ day.colour_name }}</td>
+                <td><code>{{ day.colour_hex }}</code></td>
+                <td><span class="small text-secondary">{{ day.description }}</span></td>
+                <td><span class="badge bg-light text-muted border">{{ day.source_reference }}</span></td>
+                <td class="text-end pe-4">
+                  <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editDayModal_{{ day.navratri_day }}">
+                    <i class="bi bi-pencil me-1"></i> Edit
+                  </button>
+                </td>
+              </tr>
+
+              <!-- Edit Day Modal -->
+              <div class="modal fade" id="editDayModal_{{ day.navratri_day }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content rounded-4 border-0 shadow">
+                    <div class="modal-header">
+                      <h5 class="modal-title fw-bold">Edit Day {{ day.navratri_day }} Colour ({{ selected_year }})</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form method="POST" action="{{ url_for('admin.calendar', year=selected_year) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <input type="hidden" name="navratri_day" value="{{ day.navratri_day }}">
+                      <div class="modal-body">
+                        <div class="mb-3">
+                          <label class="form-label small fw-semibold">Colour Name</label>
+                          <input type="text" class="form-control" name="colour_name" value="{{ day.colour_name }}" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                          <div class="col-8">
+                            <label class="form-label small fw-semibold">Hex Code</label>
+                            <input type="text" class="form-control" id="hexText_{{ day.navratri_day }}" name="colour_hex" value="{{ day.colour_hex }}" required>
+                          </div>
+                          <div class="col-4">
+                            <label class="form-label small fw-semibold">Color Picker</label>
+                            <input type="color" class="form-control form-control-color w-100" value="{{ day.colour_hex }}" onchange="document.getElementById('hexText_{{ day.navratri_day }}').value = this.value;">
+                          </div>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label small fw-semibold">Cultural / Deity Significance</label>
+                          <textarea class="form-control" name="description" rows="2">{{ day.description }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label small fw-semibold">Source or Tradition Reference</label>
+                          <input type="text" class="form-control" name="source_reference" value="{{ day.source_reference }}">
+                        </div>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary-custom">Save Calendar Day</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

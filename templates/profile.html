@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile Settings — Navratri AI Stylist{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-light">
+  <div class="container" style="max-width: 600px;">
+    
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 p-md-5">
+      <h4 class="fw-bold mb-1">User Profile &amp; Settings</h4>
+      <p class="text-muted small mb-4">Update your display information and change your account security credentials.</p>
+
+      <form method="POST" action="{{ url_for('auth.profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Username</label>
+          <input type="text" class="form-control bg-light" value="{{ user.username }}" readonly disabled>
+          <span class="text-muted" style="font-size: 0.75rem;">Username cannot be changed.</span>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Email Address</label>
+          <input type="email" class="form-control bg-light" value="{{ user.email }}" readonly disabled>
+        </div>
+
+        <div class="mb-4">
+          <label for="full_name" class="form-label fw-semibold small">Full Name</label>
+          <input type="text" class="form-control" id="full_name" name="full_name" value="{{ user.full_name }}" required>
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="fw-bold mb-1">Update Password</h5>
+        <p class="text-muted small mb-3">Leave blank if you do not wish to change your password.</p>
+
+        <div class="mb-4">
+          <label for="new_password" class="form-label fw-semibold small">New Password (Min. 6 chars)</label>
+          <input type="password" class="form-control" id="new_password" name="new_password" placeholder="••••••••" minlength="6">
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-custom">Cancel</a>
+          <button type="submit" class="btn btn-primary-custom">Save Changes</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

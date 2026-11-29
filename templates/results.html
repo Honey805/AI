@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}Top 5 Recommended Navratri Outfits — Navratri AI Stylist{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-light">
+  <div class="container">
+
+    <!-- Header Section -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+      <div>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-1 small">
+            <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('recommendations.recommend') }}">Wizard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Results</li>
+          </ol>
+        </nav>
+        <h2 class="fw-bold mb-0">Your Personalized Top-5 Outfits</h2>
+        <p class="text-muted small mb-0">
+          Ranked by content-based similarity across Day {{ session.navratri_day }} tradition, {{ session.gender }} fit, {{ session.event_type }} setting, and budget.
+        </p>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('recommendations.recommend') }}" class="btn btn-outline-custom">
+          <i class="bi bi-sliders me-1"></i> Change Preferences
+        </a>
+      </div>
+    </div>
+
+    <!-- Active Filter Summary Pills -->
+    <div class="p-3 bg-white rounded-4 border shadow-sm mb-4 d-flex flex-wrap gap-2 align-items-center">
+      <span class="small fw-bold text-muted me-2"><i class="bi bi-funnel text-primary"></i> Query Specs:</span>
+      <span class="badge bg-light text-dark border">Day {{ session.navratri_day }} ({{ session.festival_year }})</span>
+      <span class="badge bg-light text-dark border">{{ session.gender }}</span>
+      <span class="badge bg-light text-dark border">{{ session.outfit_type }}</span>
+      <span class="badge bg-light text-dark border">{{ session.event_type }}</span>
+      <span class="badge bg-light text-dark border">{{ session.venue }}</span>
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Budget: {{ session.min_budget | currency }} - {{ session.max_budget | currency }}</span>
+      <span class="badge bg-light text-dark border">Colour: {{ session.preferred_colour }}</span>
+      <span class="badge bg-light text-dark border">Style: {{ session.fashion_style }}</span>
+    </div>
+
+    {% if recommendations|length == 0 %}
+      <!-- Empty State -->
+      <div class="card border-0 rounded-4 shadow-sm p-5 text-center bg-white my-5">
+        <div class="fs-1 text-warning mb-3"><i class="bi bi-exclamation-triangle"></i></div>
+        <h4 class="fw-bold">No Matching Outfits Found</h4>
+        <p class="text-muted mx-auto mb-4" style="max-width: 500px;">
+          Your current budget ceiling of {{ session.max_budget | currency }} or specific category filter does not match any available entries in the sample catalog.
+        </p>
+        <div>
+          <a href="{{ url_for('recommendations.recommend') }}" class="btn btn-primary-custom">
+            Adjust Budget or Preferences
+          </a>
+        </div>
+      </div>
+    {% else %}
+      
+      {% if recommendations|length < 5 %}
+        <div class="alert alert-info border-0 rounded-3 mb-4">
+          <i class="bi bi-info-circle me-1"></i> <strong>Note:</strong> Showing all {{ recommendations|length }} outfits matching your specific hard constraints (budget ceiling and category selection).
+        </div>
+      {% endif %}
+
+      <!-- Outfits Grid -->
+      <div class="row g-4 mb-5">
+        {% for rec in recommendations %}
+          {% set outfit = rec.outfit %}
+          <div class="col-lg-12">
+            <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden p-0">
+              <div class="row g-0">
+                
+                <!-- Outfit Image Column -->
+                <div class="col-md-4 col-lg-3 position-relative bg-dark" style="min-height: 320px;">
+                  <img src="{{ url_for('static', filename=outfit.image_path) }}" alt="{{ outfit.outfit_name }}" class="w-100 h-100" style="object-fit: cover;"
+                       onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/placeholders/default_outfit.svg') }}';">
+
+                  
+                  <!-- Rank Badge -->
+                  <div class="position-absolute top-0 start-0 m-3">
+                    <span class="badge bg-dark text-white rounded-pill px-3 py-2 border border-secondary shadow-sm">
+                      Rank #{{ loop.index }}
+                    </span>
+                  </div>
+
+                  <!-- Compatibility Score Badge -->
+                  <div class="position-absolute top-0 end-0 m-3">
+                    <span class="badge-score-pill {% if rec.compatibility_score >= 80 %}score-high{% else %}score-mid{% endif %} shadow">
+                      <i class="bi bi-stars"></i> {{ rec.compatibility_score }}% Match
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Outfit Details Column -->
+                <div class="col-md-8 col-lg-9 p-4 d-flex flex-column justify-content-between">
+                  <div>
+                    <!-- Category & Price Header -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                      <div class="d-flex gap-2 align-items-center">
+                        <span class="badge bg-light text-dark border px-2 py-1">{{ outfit.outfit_category }}</span>
+                        <span class="badge bg-light text-dark border px-2 py-1">{{ outfit.gender_compatibility }}</span>
+                        <span class="badge bg-light text-dark border px-2 py-1">
+                          <span class="color-dot me-1" style="background-color: {{ outfit.primary_colour | color_hex }};"></span> {{ outfit.primary_colour }}
+                        </span>
+                      </div>
+                      <div class="text-md-end">
+                        <span class="fs-4 fw-bold text-dark">{{ outfit.min_price | currency }} - {{ outfit.max_price | currency }}</span>
+                        <span class="text-muted d-block small">Illustrative Catalog Estimate</span>
+                      </div>
+                    </div>
+
+                    <h4 class="fw-bold text-dark mb-2">{{ outfit.outfit_name }}</h4>
+                    <p class="text-muted small mb-3">{{ outfit.description }}</p>
+
+                    <!-- Attributes Grid -->
+                    <div class="row g-2 mb-3 small">
+                      <div class="col-6 col-md-3">
+                        <span class="text-muted d-block" style="font-size: 0.75rem;">Fabric</span>
+                        <span class="fw-semibold text-dark">{{ outfit.fabric_type }}</span>
+                      </div>
+                      <div class="col-6 col-md-3">
+                        <span class="text-muted d-block" style="font-size: 0.75rem;">Comfort</span>
+                        <span class="fw-semibold text-dark">{{ outfit.comfort_level }}</span>
+                      </div>
+                      <div class="col-6 col-md-3">
+                        <span class="text-muted d-block" style="font-size: 0.75rem;">Style</span>
+                        <span class="fw-semibold text-dark">{{ outfit.fashion_style }}</span>
+                      </div>
+                      <div class="col-6 col-md-3">
+                        <span class="text-muted d-block" style="font-size: 0.75rem;">Embroidery</span>
+                        <span class="fw-semibold text-dark">{{ outfit.embroidery_level }}</span>
+                      </div>
+                    </div>
+
+                    <!-- Explainable AI Reasons Box -->
+                    <div class="ai-reason-box mb-3">
+                      <span class="fw-bold d-block text-dark small mb-1">
+                        <i class="bi bi-cpu text-primary me-1"></i> Explainable AI Recommendation Breakdown:
+                      </span>
+                      <ul class="ai-reason-list small">
+                        {% for reason in rec.explanations %}
+                          <li>{{ reason }}</li>
+                        {% endfor %}
+                      </ul>
+                    </div>
+
+                    <!-- Matching Accessories Bundle -->
+                    {% if rec.accessories %}
+                      <div class="p-2 px-3 bg-light rounded-3 border d-flex flex-wrap align-items-center justify-content-between gap-2 small mb-3">
+                        <div>
+                          <strong class="text-dark me-2"><i class="bi bi-bag-check text-primary me-1"></i> Matching Accessories:</strong>
+                          <span class="text-muted">
+                            {% for acc in rec.accessories %}
+                              {{ acc.name }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                          </span>
+                        </div>
+                        <div class="text-end">
+                          <span class="text-muted">Total Bundle: </span>
+                          <strong class="text-primary">{{ rec.total_bundle_cost | currency }}</strong>
+                        </div>
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top mt-auto">
+                    <!-- Compare Checkbox -->
+                    <div class="form-check">
+                      <input class="form-check-input compare-check" type="checkbox" value="{{ outfit.id }}" id="compareCheck_{{ outfit.id }}">
+                      <label class="form-check-label small fw-semibold text-muted" for="compareCheck_{{ outfit.id }}" style="cursor: pointer;">
+                        Select to Compare
+                      </label>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-outline-custom btn-sm btn-fav-toggle" data-outfit-id="{{ outfit.id }}">
+                        <i class="bi bi-heart {% if rec.is_favorite %}bi-heart-fill text-danger{% endif %} me-1"></i>
+                        <span class="fav-text">{% if rec.is_favorite %}Favorited{% else %}Save Favorite{% endif %}</span>
+                      </button>
+
+                      <button class="btn btn-outline-custom btn-sm" data-bs-toggle="modal" data-bs-target="#feedbackModal" onclick="document.getElementById('feedbackOutfitId').value = '{{ outfit.id }}'; document.getElementById('feedbackRecId').value = '{{ session.id }}';">
+                        <i class="bi bi-star me-1"></i> Rate
+                      </button>
+
+                      <a href="{{ url_for('recommendations.outfit_details', outfit_id=outfit.id) }}" class="btn btn-primary-custom btn-sm">
+                        View Details &amp; Similar <i class="bi bi-arrow-right ms-1"></i>
+                      </a>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,766 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Catalog Outfits — Navratri AI Stylist{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<style>
+  /* ── Image Preview Styles ── */
+  .img-preview-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 220px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px dashed #cbd5e1;
+    background: #f8fafc;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .img-preview-wrapper:hover {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+  }
+  .img-preview-wrapper img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    display: block;
+  }
+  .img-preview-wrapper .preview-placeholder {
+    width: 100%;
+    aspect-ratio: 3/4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    gap: 8px;
+  }
+  .img-preview-wrapper .preview-placeholder i { font-size: 2.5rem; }
+  .img-remove-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(220,38,38,0.9);
+    color: white;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.75rem;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    z-index: 2;
+  }
+  .img-preview-wrapper:hover .img-remove-btn { opacity: 1; }
+
+  /* ── Current Image Badge ── */
+  .current-img-badge {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    z-index: 2;
+  }
+
+  /* ── Section Label ── */
+  .form-section-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6366f1;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  /* ── Outfit Row Visual Indicator ── */
+  .outfit-thumb-cell img {
+    transition: transform 0.3s ease;
+    cursor: zoom-in;
+  }
+  .outfit-thumb-cell img:hover {
+    transform: scale(2.5);
+    z-index: 999;
+    position: relative;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+
+  /* ── Custom file input styling ── */
+  .upload-zone {
+    position: relative;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 1.2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background: #f8fafc;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: #6366f1;
+    background: #eef2ff;
+  }
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="py-4 bg-light">
+  <div class="container-fluid px-lg-5">
+
+    <!-- Header & Navigation -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom gap-3">
+      <div>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-1 small">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Outfits</li>
+          </ol>
+        </nav>
+        <h2 class="fw-bold mb-0">Outfit Catalog Management ({{ outfits|length }} Items)</h2>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary-custom btn-sm" data-bs-toggle="modal" data-bs-target="#addOutfitModal">
+          <i class="bi bi-plus-circle me-1"></i> Add New Outfit
+        </button>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-dark btn-sm">
+          <i class="bi bi-arrow-left me-1"></i> Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Filters & Search Toolbar -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-3 mb-4">
+      <form method="GET" action="{{ url_for('admin.outfits') }}" class="row g-2 align-items-center">
+        <div class="col-md-4">
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control border-start-0 ps-0" name="search" placeholder="Search by name, colour, fabric..." value="{{ request.args.get('search', '') }}">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" name="category">
+            <option value="">All Categories</option>
+            <option value="Traditional" {% if request.args.get('category') == 'Traditional' %}selected{% endif %}>Traditional</option>
+            <option value="Indo-Western" {% if request.args.get('category') == 'Indo-Western' %}selected{% endif %}>Indo-Western</option>
+            <option value="Western" {% if request.args.get('category') == 'Western' %}selected{% endif %}>Western</option>
+            <option value="Fusion" {% if request.args.get('category') == 'Fusion' %}selected{% endif %}>Fusion</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" name="gender">
+            <option value="">All Genders</option>
+            <option value="Female" {% if request.args.get('gender') == 'Female' %}selected{% endif %}>Female</option>
+            <option value="Male" {% if request.args.get('gender') == 'Male' %}selected{% endif %}>Male</option>
+            <option value="Unisex" {% if request.args.get('gender') == 'Unisex' %}selected{% endif %}>Unisex</option>
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-dark w-100">Filter</button>
+          <a href="{{ url_for('admin.outfits') }}" class="btn btn-light border"><i class="bi bi-x-circle"></i></a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Outfits Table Card -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden p-0 mb-5">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="bg-light">
+            <tr>
+              <th class="ps-4" style="width: 70px;">ID</th>
+              <th style="width: 80px;">Visual</th>
+              <th>Outfit Name</th>
+              <th>Category</th>
+              <th>Gender</th>
+              <th>Colours</th>
+              <th>Price Range</th>
+              <th>Fabric &amp; Comfort</th>
+              <th>Status</th>
+              <th class="text-end pe-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in outfits %}
+              <tr>
+                <td class="ps-4 fw-bold text-muted">#{{ o.id }}</td>
+                <td class="outfit-thumb-cell">
+                  <img src="{{ url_for('static', filename=o.image_path) }}" alt="{{ o.outfit_name }}"
+                       style="width: 48px; height: 58px; object-fit: cover; border-radius: 6px;"
+                       class="border shadow-sm"
+                       onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/placeholders/default_outfit.svg') }}';">
+                </td>
+                <td>
+                  <strong class="text-dark d-block">{{ o.outfit_name }}</strong>
+                  <span class="text-muted small">{{ o.fashion_style }}</span>
+                </td>
+                <td><span class="badge bg-light text-dark border">{{ o.outfit_category }}</span></td>
+                <td><span class="small">{{ o.gender_compatibility }}</span></td>
+                <td>
+                  <span class="small fw-semibold">{{ o.primary_colour }}</span>
+                  <span class="text-muted small">/ {{ o.secondary_colour }}</span>
+                </td>
+                <td>
+                  <span class="fw-bold text-primary">{{ o.min_price | currency }}</span>
+                  <span class="text-muted small d-block">to {{ o.max_price | currency }}</span>
+                </td>
+                <td>
+                  <span class="small d-block text-dark">{{ o.fabric_type }}</span>
+                  <span class="small text-muted">{{ o.comfort_level }}</span>
+                </td>
+                <td>
+                  {% if o.is_available == 1 %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary border">Inactive</span>
+                  {% endif %}
+                </td>
+                <td class="text-end pe-4">
+                  <div class="d-inline-flex gap-1">
+                    <form method="POST" action="{{ url_for('admin.outfit_toggle', outfit_id=o.id) }}" class="d-inline">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button type="submit" class="btn btn-sm btn-outline-secondary" title="Toggle active status">
+                        <i class="bi bi-power"></i>
+                      </button>
+                    </form>
+
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal_{{ o.id }}" title="Edit outfit details">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+
+                    <form method="POST" action="{{ url_for('admin.outfit_delete', outfit_id=o.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete outfit #{{ o.id }}?');">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete outfit">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- ══════════════════════════════════════════════════════ -->
+              <!-- Edit Modal for Outfit #{{ o.id }}                     -->
+              <!-- ══════════════════════════════════════════════════════ -->
+              <div class="modal fade" id="editModal_{{ o.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                  <div class="modal-content rounded-4 border-0 shadow">
+                    <div class="modal-header">
+                      <h5 class="modal-title fw-bold">Edit Outfit #{{ o.id }}</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form method="POST" action="{{ url_for('admin.outfit_edit', outfit_id=o.id) }}" enctype="multipart/form-data">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <div class="modal-body">
+                        <div class="row g-4">
+
+                          <!-- ─── Left: Image Management ─── -->
+                          <div class="col-md-3">
+                            <div class="form-section-label"><i class="bi bi-image me-1"></i> Outfit Image</div>
+                            <div class="img-preview-wrapper mx-auto mb-3" id="editPreview_{{ o.id }}">
+                              <img src="{{ url_for('static', filename=o.image_path) }}" alt="Current"
+                                   onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/placeholders/default_outfit.svg') }}';">
+                              <span class="current-img-badge">Current</span>
+                              <button type="button" class="img-remove-btn" title="Reset to default"
+                                      onclick="resetEditImage(this, '{{ o.id }}', '{{ url_for('static', filename='images/placeholders/default_outfit.svg') }}')">
+                                <i class="bi bi-x"></i>
+                              </button>
+                            </div>
+                            <div class="upload-zone" id="editUploadZone_{{ o.id }}">
+                              <i class="bi bi-cloud-arrow-up fs-4 text-primary d-block mb-1"></i>
+                              <span class="small text-muted">Drop or click to replace</span>
+                              <input type="file" name="image_file" accept=".svg,.png,.jpg,.jpeg,.webp"
+                                     onchange="previewEditImage(this, '{{ o.id }}')">
+                            </div>
+                            <div class="text-muted mt-2" style="font-size: 0.7rem;">
+                              <i class="bi bi-info-circle me-1"></i>
+                              Accepts: SVG, PNG, JPG, WebP (max 5MB)
+                            </div>
+                            <!-- Current path reference -->
+                            <div class="mt-2 p-2 bg-light rounded-2 border" style="font-size: 0.65rem; word-break: break-all;">
+                              <strong>Path:</strong> {{ o.image_path }}
+                            </div>
+                          </div>
+
+                          <!-- ─── Right: Form Fields ─── -->
+                          <div class="col-md-9">
+                            <!-- Section: Basic Info -->
+                            <div class="form-section-label"><i class="bi bi-tag me-1"></i> Basic Information</div>
+                            <div class="row g-3 mb-4">
+                              <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Outfit Name</label>
+                                <input type="text" class="form-control" name="outfit_name" value="{{ o.outfit_name }}" required>
+                              </div>
+                              <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Category</label>
+                                <select class="form-select" name="outfit_category" required>
+                                  {% for cat in ['Traditional', 'Indo-Western', 'Western', 'Fusion'] %}
+                                    <option value="{{ cat }}" {% if o.outfit_category == cat %}selected{% endif %}>{{ cat }}</option>
+                                  {% endfor %}
+                                </select>
+                              </div>
+                              <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Gender</label>
+                                <select class="form-select" name="gender_compatibility" required>
+                                  {% for g in ['Female', 'Male', 'Unisex'] %}
+                                    <option value="{{ g }}" {% if o.gender_compatibility == g %}selected{% endif %}>{{ g }}</option>
+                                  {% endfor %}
+                                </select>
+                              </div>
+                            </div>
+
+                            <!-- Section: Colours -->
+                            <div class="form-section-label"><i class="bi bi-palette me-1"></i> Colour Configuration</div>
+                            <div class="row g-3 mb-4">
+                              <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Primary Colour</label>
+                                <select class="form-select" name="primary_colour" required>
+                                  {% for clr in ['Yellow', 'Green', 'Grey', 'Orange', 'White', 'Red', 'Royal Blue', 'Pink', 'Purple', 'Black', 'Gold', 'Silver', 'Maroon', 'Teal', 'Multicolour'] %}
+                                    <option value="{{ clr }}" {% if o.primary_colour == clr %}selected{% endif %}>{{ clr }}</option>
+                                  {% endfor %}
+                                </select>
+                              </div>
+                              <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Secondary Colour</label>
+                                <select class="form-select" name="secondary_colour">
+                                  <option value="">— None —</option>
+                                  {% for clr in ['Yellow', 'Green', 'Grey', 'Orange', 'White', 'Red', 'Royal Blue', 'Pink', 'Purple', 'Black', 'Gold', 'Silver', 'Maroon', 'Teal', 'Multicolour'] %}
+                                    <option value="{{ clr }}" {% if o.secondary_colour == clr %}selected{% endif %}>{{ clr }}</option>
+                                  {% endfor %}
+                                </select>
+                              </div>
+                              <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Compatible Navratri Colours</label>
+                                <input type="text" class="form-control" name="compatible_navratri_colours" value="{{ o.compatible_navratri_colours }}" placeholder="e.g. Yellow, Orange, Red">
+                              </div>
+                            </div>
+
+                            <!-- Section: Pricing -->
+                            <div class="form-section-label"><i class="bi bi-currency-rupee me-1"></i> Pricing & Budget</div>
+                            <div class="row g-3 mb-4">
+                              <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Min Price (₹)</label>
+                                <input type="number" step="50" class="form-control" name="min_price" value="{{ o.min_price }}" required>
+                              </div>
+                              <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Max Price (₹)</label>
+                                <input type="number" step="50" class="form-control" name="max_price" value="{{ o.max_price }}" required>
+                              </div>
+                            </div>
+
+                            <!-- Section: Fashion & Fabric -->
+                            <div class="form-section-label"><i class="bi bi-stars me-1"></i> Fashion, Fabric & Comfort</div>
+                            <div class="row g-3 mb-4">
+                              <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Fashion Style</label>
+                                <select class="form-select" name="fashion_style" required>
+                                  {% for fs in ['Traditional Gujarati', 'Modern and Trendy', 'Royal and Premium', 'Simple and Elegant', 'Bold and Festive', 'Minimalist'] %}
+                                    <option value="{{ fs }}" {% if o.fashion_style == fs %}selected{% endif %}>{{ fs }}</option>
+                                  {% endfor %}
+                                </select>
+                              </div>
+                              <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Comfort Level</label>
+                                <select class="form-select" name="comfort_level" required>
+                                  {% for cl in ['Maximum Freedom of Movement', 'Lightweight and Comfortable', 'Breathable Fabric', 'Regular Comfort', 'Heavy Embroidery'] %}
+                                    <option value="{{ cl }}" {% if o.comfort_level == cl %}selected{% endif %}>{{ cl }}</option>
+                                  {% endfor %}
+                                </select>
+                              </div>
+                              <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Fabric Type</label>
+                                <select class="form-select" name="fabric_type" required>
+                                  {% for ft in ['Cotton Canvas', 'Pure Cotton', 'Georgette', 'Silk', 'Chiffon', 'Rayon', 'Satin', 'Velvet', 'Net', 'Crepe', 'Brocade', 'Linen', 'Jacquard', 'Organza', 'Art Silk', 'Cotton Silk'] %}
+                                    <option value="{{ ft }}" {% if o.fabric_type == ft %}selected{% endif %}>{{ ft }}</option>
+                                  {% endfor %}
+                                </select>
+                              </div>
+                              <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Embroidery Level</label>
+                                <select class="form-select" name="embroidery_level">
+                                  {% for el in ['Authentic Mirror Work & Rabari Stitch', 'Gota Patti and Zari Work', 'Kutch Embroidery', 'Thread and Sequin Work', 'Heavy Zardozi', 'Minimal Accents', 'None', 'Mirror Work', 'Light Embroidery', 'Heavy Embroidery'] %}
+                                    <option value="{{ el }}" {% if o.embroidery_level == el %}selected{% endif %}>{{ el }}</option>
+                                  {% endfor %}
+                                </select>
+                              </div>
+                            </div>
+
+                            <!-- Section: Events & Venues -->
+                            <div class="form-section-label"><i class="bi bi-geo-alt me-1"></i> Events, Venues & Navratri Days</div>
+                            <div class="row g-3 mb-4">
+                              <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Suitable Events</label>
+                                <input type="text" class="form-control" name="suitable_events" value="{{ o.suitable_events }}" placeholder="e.g. Traditional Garba, Dandiya Night">
+                              </div>
+                              <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Suitable Venues</label>
+                                <input type="text" class="form-control" name="suitable_venues" value="{{ o.suitable_venues }}" placeholder="e.g. Outdoor Ground, Indoor Hall">
+                              </div>
+                              <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Suitable Navratri Days</label>
+                                <input type="text" class="form-control" name="suitable_navratri_days" value="{{ o.suitable_navratri_days }}" placeholder="e.g. 1,2,3,7,8,9">
+                              </div>
+                            </div>
+
+                            <!-- Section: Accessories & Description -->
+                            <div class="form-section-label"><i class="bi bi-bag me-1"></i> Accessories & Description</div>
+                            <div class="row g-3">
+                              <div class="col-12">
+                                <label class="form-label small fw-semibold">Recommended Accessories</label>
+                                <input type="text" class="form-control" name="recommended_accessories" value="{{ o.recommended_accessories }}">
+                              </div>
+                              <div class="col-12">
+                                <label class="form-label small fw-semibold">Description</label>
+                                <textarea class="form-control" name="description" rows="2">{{ o.description }}</textarea>
+                              </div>
+                              <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Availability</label>
+                                <select class="form-select" name="is_available">
+                                  <option value="1" {% if o.is_available == 1 %}selected{% endif %}>Active in Catalog</option>
+                                  <option value="0" {% if o.is_available == 0 %}selected{% endif %}>Deactivated</option>
+                                </select>
+                              </div>
+                            </div>
+
+                          </div>
+                        </div>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary-custom">Save Changes</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- Modal: Add New Outfit                                     -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="modal fade" id="addOutfitModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">Add New Outfit to Catalog</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form method="POST" action="{{ url_for('admin.outfit_create') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="modal-body">
+              <div class="row g-4">
+
+                <!-- ─── Left: Image Upload ─── -->
+                <div class="col-md-3">
+                  <div class="form-section-label"><i class="bi bi-image me-1"></i> Outfit Image</div>
+                  <div class="img-preview-wrapper mx-auto mb-3" id="addPreview">
+                    <div class="preview-placeholder" id="addPreviewPlaceholder">
+                      <i class="bi bi-image"></i>
+                      <span class="small">No image selected</span>
+                    </div>
+                    <img src="" alt="Preview" style="display: none;" id="addPreviewImg">
+                    <button type="button" class="img-remove-btn" title="Remove selected image"
+                            onclick="clearAddImage()" style="display: none;" id="addRemoveBtn">
+                      <i class="bi bi-x"></i>
+                    </button>
+                  </div>
+                  <div class="upload-zone" id="addUploadZone">
+                    <i class="bi bi-cloud-arrow-up fs-4 text-primary d-block mb-1"></i>
+                    <span class="small text-muted">Drop image here or click to browse</span>
+                    <input type="file" name="image_file" accept=".svg,.png,.jpg,.jpeg,.webp" id="addFileInput"
+                           onchange="previewAddImage(this)">
+                  </div>
+                  <div class="text-muted mt-2" style="font-size: 0.7rem;">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Accepts: SVG, PNG, JPG, WebP (max 5MB). If omitted, a default placeholder will be assigned.
+                  </div>
+                </div>
+
+                <!-- ─── Right: Form Fields ─── -->
+                <div class="col-md-9">
+
+                  <!-- Section: Basic Info -->
+                  <div class="form-section-label"><i class="bi bi-tag me-1"></i> Basic Information</div>
+                  <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">Outfit Name</label>
+                      <input type="text" class="form-control" name="outfit_name" placeholder="e.g. Traditional Gujarati Kediyu in Saffron & Gold" required>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label small fw-semibold">Category</label>
+                      <select class="form-select" name="outfit_category" required>
+                        <option value="Traditional">Traditional</option>
+                        <option value="Indo-Western">Indo-Western</option>
+                        <option value="Western">Western</option>
+                        <option value="Fusion">Fusion</option>
+                      </select>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label small fw-semibold">Gender</label>
+                      <select class="form-select" name="gender_compatibility" required>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                        <option value="Unisex">Unisex</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Section: Colours -->
+                  <div class="form-section-label"><i class="bi bi-palette me-1"></i> Colour Configuration</div>
+                  <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                      <label class="form-label small fw-semibold">Primary Colour</label>
+                      <select class="form-select" name="primary_colour" required>
+                        {% for clr in ['Yellow', 'Green', 'Grey', 'Orange', 'White', 'Red', 'Royal Blue', 'Pink', 'Purple', 'Black', 'Gold', 'Silver', 'Maroon', 'Teal', 'Multicolour'] %}
+                          <option value="{{ clr }}">{{ clr }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small fw-semibold">Secondary Colour</label>
+                      <select class="form-select" name="secondary_colour">
+                        <option value="">— None —</option>
+                        {% for clr in ['Yellow', 'Green', 'Grey', 'Orange', 'White', 'Red', 'Royal Blue', 'Pink', 'Purple', 'Black', 'Gold', 'Silver', 'Maroon', 'Teal', 'Multicolour'] %}
+                          <option value="{{ clr }}">{{ clr }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small fw-semibold">Compatible Navratri Colours</label>
+                      <input type="text" class="form-control" name="compatible_navratri_colours" value="Orange, Yellow, Red, Multicolour" placeholder="Comma-separated list">
+                    </div>
+                  </div>
+
+                  <!-- Section: Pricing -->
+                  <div class="form-section-label"><i class="bi bi-currency-rupee me-1"></i> Pricing & Budget</div>
+                  <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">Min Price (₹)</label>
+                      <input type="number" step="50" class="form-control" name="min_price" value="1500" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold">Max Price (₹)</label>
+                      <input type="number" step="50" class="form-control" name="max_price" value="2500" required>
+                    </div>
+                  </div>
+
+                  <!-- Section: Fashion & Fabric -->
+                  <div class="form-section-label"><i class="bi bi-stars me-1"></i> Fashion, Fabric & Comfort</div>
+                  <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                      <label class="form-label small fw-semibold">Fashion Style</label>
+                      <select class="form-select" name="fashion_style" required>
+                        <option value="Traditional Gujarati">Traditional Gujarati</option>
+                        <option value="Modern and Trendy">Modern and Trendy</option>
+                        <option value="Royal and Premium">Royal and Premium</option>
+                        <option value="Simple and Elegant">Simple and Elegant</option>
+                        <option value="Bold and Festive">Bold and Festive</option>
+                        <option value="Minimalist">Minimalist</option>
+                      </select>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label small fw-semibold">Comfort Level</label>
+                      <select class="form-select" name="comfort_level" required>
+                        <option value="Maximum Freedom of Movement">Maximum Freedom of Movement</option>
+                        <option value="Lightweight and Comfortable">Lightweight and Comfortable</option>
+                        <option value="Breathable Fabric">Breathable Fabric</option>
+                        <option value="Regular Comfort">Regular Comfort</option>
+                        <option value="Heavy Embroidery">Heavy Embroidery</option>
+                      </select>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label small fw-semibold">Fabric Type</label>
+                      <select class="form-select" name="fabric_type" required>
+                        {% for ft in ['Cotton Canvas', 'Pure Cotton', 'Georgette', 'Silk', 'Chiffon', 'Rayon', 'Satin', 'Velvet', 'Net', 'Crepe', 'Brocade', 'Linen', 'Jacquard', 'Organza', 'Art Silk', 'Cotton Silk'] %}
+                          <option value="{{ ft }}">{{ ft }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label small fw-semibold">Embroidery Level</label>
+                      <select class="form-select" name="embroidery_level">
+                        <option value="Authentic Mirror Work & Rabari Stitch">Authentic Mirror Work & Rabari Stitch</option>
+                        <option value="Gota Patti and Zari Work">Gota Patti and Zari Work</option>
+                        <option value="Kutch Embroidery">Kutch Embroidery</option>
+                        <option value="Thread and Sequin Work">Thread and Sequin Work</option>
+                        <option value="Heavy Zardozi">Heavy Zardozi</option>
+                        <option value="Minimal Accents" selected>Minimal Accents</option>
+                        <option value="Mirror Work">Mirror Work</option>
+                        <option value="Light Embroidery">Light Embroidery</option>
+                        <option value="Heavy Embroidery">Heavy Embroidery</option>
+                        <option value="None">None</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Section: Events & Venues -->
+                  <div class="form-section-label"><i class="bi bi-geo-alt me-1"></i> Events, Venues & Navratri Days</div>
+                  <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                      <label class="form-label small fw-semibold">Suitable Events</label>
+                      <input type="text" class="form-control" name="suitable_events" value="Traditional Garba, Dandiya Night" placeholder="Comma-separated events">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small fw-semibold">Suitable Venues</label>
+                      <input type="text" class="form-control" name="suitable_venues" value="Outdoor Ground, Open-Air Festival" placeholder="Comma-separated venues">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small fw-semibold">Suitable Navratri Days</label>
+                      <input type="text" class="form-control" name="suitable_navratri_days" value="1,2,3,4,5,6,7,8,9" placeholder="e.g. 1,2,3 or 1,4,7">
+                    </div>
+                  </div>
+
+                  <!-- Section: Accessories & Description -->
+                  <div class="form-section-label"><i class="bi bi-bag me-1"></i> Accessories & Description</div>
+                  <div class="row g-3">
+                    <div class="col-12">
+                      <label class="form-label small fw-semibold">Recommended Accessories</label>
+                      <input type="text" class="form-control" name="recommended_accessories" value="Traditional Mojari, Gujarati Pheto, Dandiya Sticks">
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label small fw-semibold">Description</label>
+                      <textarea class="form-control" name="description" rows="2" placeholder="Rich description of garment weave, design, and flair..."></textarea>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary-custom">Save Outfit to Catalog</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  /* ═══════════════════════════════════════════════════════════
+     Image Preview & Management Scripts
+     ═══════════════════════════════════════════════════════════ */
+
+  // ── Add Modal: Preview newly selected image ──
+  function previewAddImage(input) {
+    const preview = document.getElementById('addPreviewImg');
+    const placeholder = document.getElementById('addPreviewPlaceholder');
+    const removeBtn = document.getElementById('addRemoveBtn');
+
+    if (input.files && input.files[0]) {
+      // Validate file size (5MB max)
+      if (input.files[0].size > 5 * 1024 * 1024) {
+        alert('File size exceeds 5MB limit. Please choose a smaller image.');
+        input.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
+        removeBtn.style.display = 'flex';
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  // ── Add Modal: Clear selected image ──
+  function clearAddImage() {
+    const input = document.getElementById('addFileInput');
+    const preview = document.getElementById('addPreviewImg');
+    const placeholder = document.getElementById('addPreviewPlaceholder');
+    const removeBtn = document.getElementById('addRemoveBtn');
+
+    input.value = '';
+    preview.src = '';
+    preview.style.display = 'none';
+    placeholder.style.display = 'flex';
+    removeBtn.style.display = 'none';
+  }
+
+  // ── Edit Modal: Preview newly selected replacement image ──
+  function previewEditImage(input, outfitId) {
+    const wrapper = document.getElementById('editPreview_' + outfitId);
+    const img = wrapper.querySelector('img');
+    const badge = wrapper.querySelector('.current-img-badge');
+
+    if (input.files && input.files[0]) {
+      if (input.files[0].size > 5 * 1024 * 1024) {
+        alert('File size exceeds 5MB limit. Please choose a smaller image.');
+        input.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        img.src = e.target.result;
+        if (badge) badge.textContent = 'New Upload';
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  // ── Edit Modal: Reset to default placeholder ──
+  function resetEditImage(btn, outfitId, defaultSrc) {
+    const wrapper = document.getElementById('editPreview_' + outfitId);
+    const img = wrapper.querySelector('img');
+    const badge = wrapper.querySelector('.current-img-badge');
+    const uploadZone = document.getElementById('editUploadZone_' + outfitId);
+    const fileInput = uploadZone.querySelector('input[type="file"]');
+
+    img.src = defaultSrc;
+    if (badge) badge.textContent = 'Default';
+    if (fileInput) fileInput.value = '';
+  }
+
+  /* ── Drag & Drop Enhancement for Upload Zones ── */
+  document.querySelectorAll('.upload-zone').forEach(zone => {
+    ['dragenter', 'dragover'].forEach(evt => {
+      zone.addEventListener(evt, e => {
+        e.preventDefault();
+        zone.classList.add('drag-over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+      zone.addEventListener(evt, e => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+      });
+    });
+    zone.addEventListener('drop', e => {
+      const input = zone.querySelector('input[type="file"]');
+      if (e.dataTransfer.files.length > 0 && input) {
+        input.files = e.dataTransfer.files;
+        // Trigger the onchange handler
+        input.dispatchEvent(new Event('change'));
+      }
+    });
+  });
+</script>
+{% endblock %}

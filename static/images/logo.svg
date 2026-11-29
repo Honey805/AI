@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" width="300" height="80">
+  <defs>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Dandiya Crossed Sticks Icon -->
+  <g transform="translate(10, 14)">
+    <!-- Glow circle -->
+    <circle cx="26" cy="26" r="24" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+    
+    <!-- Stick 1 -->
+    <line x1="12" y1="40" x2="40" y2="12" stroke="#ea580c" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="12" cy="40" r="3" fill="#f59e0b"/>
+    <circle cx="40" cy="12" r="3" fill="#f59e0b"/>
+    <line x1="22" y1="30" x2="28" y2="24" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Stick 2 -->
+    <line x1="12" y1="12" x2="40" y2="40" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="12" cy="12" r="3" fill="#ea580c"/>
+    <circle cx="40" cy="40" r="3" fill="#ea580c"/>
+    <line x1="24" y1="22" x2="30" y2="28" stroke="#ffffff" stroke-width="2"/>
+    
+    <!-- AI Sparkle -->
+    <polygon points="40,8 42,13 47,15 42,17 40,22 38,17 33,15 38,13" fill="#ea580c"/>
+  </g>
+
+  <!-- Typography -->
+  <text x="72" y="38" font-family="'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif" font-size="22" font-weight="800" fill="#0f172a" letter-spacing="-0.5px">
+    NAVRATRI <tspan fill="url(#logoGrad)">AI</tspan>
+  </text>
+  <text x="73" y="56" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#64748b" letter-spacing="2.5px">
+    STYLIST &amp; RECOMMENDER
+  </text>
+</svg>

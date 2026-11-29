@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Recommendation History — Navratri AI Stylist{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-light">
+  <div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-1 small">
+            <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">History</li>
+          </ol>
+        </nav>
+        <h2 class="fw-bold mb-0">Past Recommendation Sessions</h2>
+        <p class="text-muted small mb-0">Review the parameters and top 5 ranked outputs of your prior AI queries.</p>
+      </div>
+
+      <a href="{{ url_for('recommendations.recommend') }}" class="btn btn-primary-custom">
+        <i class="bi bi-stars me-1"></i> New Recommendation
+      </a>
+    </div>
+
+    {% if history|length == 0 %}
+      <div class="card border-0 rounded-4 shadow-sm p-5 text-center bg-white my-4">
+        <i class="bi bi-clock-history fs-1 text-muted mb-3"></i>
+        <h4 class="fw-bold">No History Found</h4>
+        <p class="text-muted mx-auto mb-4" style="max-width: 450px;">
+          You haven't run any styling recommendations yet while logged into this account.
+        </p>
+        <div>
+          <a href="{{ url_for('recommendations.recommend') }}" class="btn btn-primary-custom">
+            Launch Stylist Wizard
+          </a>
+        </div>
+      </div>
+    {% else %}
+      <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="bg-light">
+              <tr>
+                <th class="ps-4">Date &amp; Time</th>
+                <th>Festival Day</th>
+                <th>Gender</th>
+                <th>Outfit Category</th>
+                <th>Event &amp; Venue</th>
+                <th>Max Budget</th>
+                <th>Style Priority</th>
+                <th class="text-end pe-4">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for rec in history %}
+                <tr>
+                  <td class="ps-4 fw-semibold text-dark">{{ rec.created_at }}</td>
+                  <td><span class="badge bg-light text-dark border">Day {{ rec.navratri_day }} ({{ rec.festival_year }})</span></td>
+                  <td>{{ rec.gender }}</td>
+                  <td><span class="badge bg-primary-subtle text-primary">{{ rec.outfit_type }}</span></td>
+                  <td><span class="small text-muted">{{ rec.event_type }} • {{ rec.venue }}</span></td>
+                  <td class="fw-bold text-dark">{{ rec.max_budget | currency }}</td>
+                  <td><span class="small text-secondary">{{ rec.fashion_style }}</span></td>
+                  <td class="text-end pe-4">
+                    <a href="{{ url_for('recommendations.show_results', rec_id=rec.id) }}" class="btn btn-outline-custom btn-sm">
+                      View Top 5
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

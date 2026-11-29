@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In — Navratri AI Stylist{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-light flex-grow-1 d-flex align-items-center">
+  <div class="container" style="max-width: 460px;">
+    
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 p-md-5">
+      <div class="text-center mb-4">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Logo" class="img-fluid mb-3" style="max-height: 52px;">
+        <h4 class="fw-bold mb-1">Welcome Back</h4>
+        <p class="text-muted small">Sign in to access your saved favorites and styling history.</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="mb-3">
+          <label for="username_or_email" class="form-label fw-semibold small">Username or Email</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-person"></i></span>
+            <input type="text" class="form-control border-start-0 ps-0" id="username_or_email" name="username_or_email" placeholder="e.g. student or priya@navratriai.edu" required autofocus>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="password" class="form-label fw-semibold small mb-0">Password</label>
+          </div>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+            <input type="password" class="form-control border-start-0 ps-0" id="password" name="password" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary-custom w-100 py-2 mb-3">
+          Sign In to Account
+        </button>
+
+        <div class="p-3 bg-light rounded-3 text-center small text-muted mb-3 border">
+          <strong>Demo Credentials:</strong><br>
+          Username: <code>student</code> • Password: <code>student123</code>
+        </div>
+
+        <div class="text-center small text-muted">
+          Don't have an account yet? 
+          <a href="{{ url_for('auth.register') }}" class="text-primary fw-bold text-decoration-none">Create Account</a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

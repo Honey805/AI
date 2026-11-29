@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+
+{% block title %}Administrator Dashboard &amp; Analytics — Navratri AI Stylist{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="py-4 bg-light">
+  <div class="container-fluid px-lg-5">
+
+    <!-- Admin Sub-Navigation Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom gap-3">
+      <div>
+        <span class="badge bg-dark text-white px-3 py-1 rounded-pill small mb-1">
+          <i class="bi bi-shield-check text-success me-1"></i> Logged in as {{ session.get('admin_name', 'Administrator') }}
+        </span>
+        <h2 class="fw-bold mb-0">System Analytics &amp; Admin Portal</h2>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-dark btn-sm active">
+          <i class="bi bi-speedometer2 me-1"></i> Analytics
+        </a>
+        <a href="{{ url_for('admin.outfits') }}" class="btn btn-outline-dark btn-sm">
+          <i class="bi bi-bag-check me-1"></i> Manage Outfits
+        </a>
+        <a href="{{ url_for('admin.calendar') }}" class="btn btn-outline-dark btn-sm">
+          <i class="bi bi-calendar3 me-1"></i> Manage Calendar
+        </a>
+        <a href="{{ url_for('admin.settings') }}" class="btn btn-outline-dark btn-sm">
+          <i class="bi bi-gear-wide-connected me-1"></i> ML Settings &amp; Weights
+        </a>
+        <a href="{{ url_for('admin.logout') }}" class="btn btn-outline-danger btn-sm">
+          <i class="bi bi-box-arrow-right me-1"></i> Logout
+        </a>
+      </div>
+    </div>
+
+    <!-- Metrics Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="metric-card">
+          <div class="metric-icon-box">
+            <i class="bi bi-bag-check"></i>
+          </div>
+          <div>
+            <div class="metric-value">{{ stats.total_outfits }}</div>
+            <div class="metric-label">Catalog Outfits</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="metric-card">
+          <div class="metric-icon-box">
+            <i class="bi bi-people"></i>
+          </div>
+          <div>
+            <div class="metric-value">{{ stats.total_users }}</div>
+            <div class="metric-label">Registered Users</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="metric-card">
+          <div class="metric-icon-box">
+            <i class="bi bi-cpu"></i>
+          </div>
+          <div>
+            <div class="metric-value">{{ stats.total_recommendations }}</div>
+            <div class="metric-label">Recommendations Run</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="metric-card">
+          <div class="metric-icon-box">
+            <i class="bi bi-star"></i>
+          </div>
+          <div>
+            <div class="metric-value">{{ stats.avg_rating }} / 5.0</div>
+            <div class="metric-label">Avg Rating ({{ stats.total_feedback }})</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active ML Model Verification Card -->
+    {% if active_model %}
+      <div class="card border-0 rounded-4 shadow-sm bg-white p-4 mb-4 border-start border-primary border-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span class="badge bg-success-subtle text-success fw-bold px-3 py-1 rounded-pill mb-1">
+              <i class="bi bi-check-circle-fill me-1"></i> Active Model In Production
+            </span>
+            <h5 class="fw-bold mb-1">{{ active_model.algorithm_name }}</h5>
+            <span class="text-muted small">
+              Version: <code>{{ active_model.version_tag }}</code> • Trained on: {{ active_model.trained_at }} • Samples: {{ active_model.n_samples }}
+            </span>
+          </div>
+
+          <div class="d-flex flex-wrap gap-3 text-center">
+            <div class="px-3 py-2 bg-light rounded-3 border">
+              <span class="small text-muted d-block">Precision@5</span>
+              <strong class="fs-5 text-dark">{{ active_model.precision_at_5 }}</strong>
+            </div>
+            <div class="px-3 py-2 bg-light rounded-3 border">
+              <span class="small text-muted d-block">Recall@5</span>
+              <strong class="fs-5 text-dark">{{ active_model.recall_at_5 }}</strong>
+            </div>
+            <div class="px-3 py-2 bg-light rounded-3 border">
+              <span class="small text-muted d-block">NDCG@5</span>
+              <strong class="fs-5 text-primary">{{ active_model.ndcg_at_5 }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="card border-0 rounded-4 shadow-sm bg-white p-4 h-100">
+          <h5 class="fw-bold mb-1">Outfit Catalog Distribution by Category</h5>
+          <p class="text-muted small mb-4">Proportion of Traditional, Indo-Western, Western, and Fusion styles.</p>
+          <div style="position: relative; height: 260px;">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card border-0 rounded-4 shadow-sm bg-white p-4 h-100">
+          <h5 class="fw-bold mb-1">Top Festival Colours in Catalog</h5>
+          <p class="text-muted small mb-4">Volume of catalog garments aligned with specific Navratri color traditions.</p>
+          <div style="position: relative; height: 260px;">
+            <canvas id="colorChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent User Feedback Table -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden p-0 mb-4">
+      <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="fw-bold mb-0">Recent User Ratings &amp; Reviews</h5>
+          <span class="text-muted small">Real feedback gathered from users evaluating recommendations.</span>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="bg-light">
+            <tr>
+              <th class="ps-4">User</th>
+              <th>Outfit</th>
+              <th>Rating</th>
+              <th>Feedback Comment</th>
+              <th class="text-end pe-4">Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fb in recent_feedback %}
+              <tr>
+                <td class="ps-4 fw-semibold text-dark">{{ fb.full_name or fb.username or 'Guest Visitor' }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <img src="{{ url_for('static', filename=fb.image_path) }}" alt="" style="width: 32px; height: 32px; object-fit: cover; border-radius: 4px;">
+                    <span class="small fw-semibold">{{ fb.outfit_name }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge bg-warning text-dark">
+                    <i class="bi bi-star-fill text-warning"></i> {{ fb.rating }}.0 / 5
+                  </span>
+                </td>
+                <td><span class="small text-secondary">{{ fb.feedback_text or 'No comment provided.' }}</span></td>
+                <td class="text-end pe-4 small text-muted">{{ fb.created_at }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // 1. Category Doughnut Chart
+  const catData = {{ cat_counts | tojson }};
+  const catLabels = catData.map(c => c.outfit_category);
+  const catCounts = catData.map(c => c.cnt);
+
+  new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: {
+      labels: catLabels,
+      datasets: [{
+        data: catCounts,
+        backgroundColor: ['#ea580c', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' }
+      }
+    }
+  });
+
+  // 2. Color Bar Chart
+  const colData = {{ color_counts | tojson }};
+  const colLabels = colData.map(c => c.primary_colour);
+  const colCounts = colData.map(c => c.cnt);
+
+  new Chart(document.getElementById('colorChart'), {
+    type: 'bar',
+    data: {
+      labels: colLabels,
+      datasets: [{
+        label: 'Outfits in Catalog',
+        data: colCounts,
+        backgroundColor: '#f97316',
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+        x: { grid: { display: false } }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

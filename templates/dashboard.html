@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}User Dashboard — Navratri AI Stylist{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-light">
+  <div class="container">
+
+    <!-- Welcome Header Card -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 p-md-5 mb-4 position-relative overflow-hidden">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-1 rounded-pill mb-2">Festive Wardrobe Portal</span>
+          <h2 class="fw-bold mb-2">Welcome, {{ session.get('full_name', 'Student') }}!</h2>
+          <p class="text-secondary mb-3">
+            Manage your saved favorite festival outfits, review past AI styling recommendations, and configure your celebration preferences for all nine nights of Navratri.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('recommendations.recommend') }}" class="btn btn-primary-custom d-inline-flex align-items-center gap-2">
+              <i class="bi bi-stars"></i> Start New Recommendation
+            </a>
+            <a href="{{ url_for('dashboard.favorites') }}" class="btn btn-outline-custom">
+              <i class="bi bi-heart me-1"></i> View Saved Favorites
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Logo" class="img-fluid" style="max-height: 90px; opacity: 0.9;">
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Metrics Row -->
+    <div class="row g-3 mb-5">
+      <div class="col-md-4">
+        <div class="metric-card">
+          <div class="metric-icon-box">
+            <i class="bi bi-clock-history"></i>
+          </div>
+          <div>
+            <div class="metric-value">{{ stats.total_recommendations }}</div>
+            <div class="metric-label">AI Sessions Run</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="metric-card">
+          <div class="metric-icon-box">
+            <i class="bi bi-heart"></i>
+          </div>
+          <div>
+            <div class="metric-value">{{ stats.total_favorites }}</div>
+            <div class="metric-label">Favorited Outfits</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="metric-card">
+          <div class="metric-icon-box">
+            <i class="bi bi-star"></i>
+          </div>
+          <div>
+            <div class="metric-value">{{ stats.total_feedback }}</div>
+            <div class="metric-label">Ratings Submitted</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Favorites Section -->
+    <div class="mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">Saved Favorite Outfits</h4>
+        <a href="{{ url_for('dashboard.favorites') }}" class="small fw-semibold text-primary text-decoration-none">
+          View All ({{ stats.total_favorites }}) <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+      {% if favorites|length == 0 %}
+        <div class="p-4 bg-white rounded-4 border text-center text-muted">
+          <i class="bi bi-heart fs-3 d-block mb-2 text-secondary"></i>
+          You haven't saved any outfits to your favorites yet.
+          <a href="{{ url_for('recommendations.recommend') }}" class="d-block mt-2 text-primary fw-semibold">Generate recommendations to discover outfits</a>
+        </div>
+      {% else %}
+        <div class="row g-4">
+          {% for outfit in favorites %}
+            <div class="col-md-6 col-lg-3">
+              <div class="card-outfit">
+                <div class="outfit-img-wrapper">
+                  <img src="{{ url_for('static', filename=outfit.image_path) }}" alt="{{ outfit.outfit_name }}"
+                       onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/placeholders/default_outfit.svg') }}';">
+
+                  <div class="badge-day-pill">
+                    {{ outfit.primary_colour }}
+                  </div>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                  <span class="badge bg-light text-dark border align-self-start mb-1">{{ outfit.outfit_category }}</span>
+                  <h6 class="fw-bold text-dark mb-1">{{ outfit.outfit_name }}</h6>
+                  <span class="small fw-bold text-primary mb-3">{{ outfit.min_price | currency }}</span>
+                  
+                  <div class="mt-auto d-flex gap-2">
+                    <a href="{{ url_for('recommendations.outfit_details', outfit_id=outfit.id) }}" class="btn btn-outline-custom btn-sm flex-grow-1">
+                      Details
+                    </a>
+                    <button class="btn btn-outline-custom btn-sm btn-fav-toggle" data-outfit-id="{{ outfit.id }}">
+                      <i class="bi bi-heart-fill text-danger"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Recent Recommendations History Section -->
+    <div>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">Recent Recommendation Sessions</h4>
+        <a href="{{ url_for('dashboard.history') }}" class="small fw-semibold text-primary text-decoration-none">
+          Full History <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+      {% if recent_recs|length == 0 %}
+        <div class="p-4 bg-white rounded-4 border text-center text-muted">
+          No recommendation history found. Launch the preference wizard to generate your first styling session.
+        </div>
+      {% else %}
+        <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="bg-light">
+                <tr>
+                  <th class="ps-4">Session Date</th>
+                  <th>Festival Day</th>
+                  <th>Gender</th>
+                  <th>Outfit Type</th>
+                  <th>Event &amp; Venue</th>
+                  <th>Max Budget</th>
+                  <th class="text-end pe-4">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for session_item in recent_recs %}
+                  <tr>
+                    <td class="ps-4 fw-semibold text-dark">{{ session_item.created_at }}</td>
+                    <td><span class="badge bg-light text-dark border">Day {{ session_item.navratri_day }} ({{ session_item.festival_year }})</span></td>
+                    <td>{{ session_item.gender }}</td>
+                    <td>{{ session_item.outfit_type }}</td>
+                    <td><span class="small text-muted">{{ session_item.event_type }} at {{ session_item.venue }}</span></td>
+                    <td class="fw-bold text-primary">{{ session_item.max_budget | currency }}</td>
+                    <td class="text-end pe-4">
+                      <a href="{{ url_for('recommendations.show_results', rec_id=session_item.id) }}" class="btn btn-outline-custom btn-sm">
+                        View Results
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

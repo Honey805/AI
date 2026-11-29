@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+
+{% block title %}Navratri AI Stylist — Find Your Perfect Navratri Outfit with AI{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="hero-badge">
+          <i class="bi bi-stars"></i> Intelligent Fashion Recommendation Engine
+        </div>
+        <h1 class="hero-title">
+          Find Your Perfect <span>Navratri Outfit</span> with AI
+        </h1>
+        <p class="hero-subtitle">
+          Say goodbye to festive wardrobe dilemma. Our machine-learning recommendation engine aligns traditional day colours, venue conditions, dancing comfort, and budget constraints into a personalized top-5 styling report.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('recommendations.recommend') }}" class="btn btn-primary-custom btn-lg d-inline-flex align-items-center gap-2">
+            <span>Start Recommendation</span>
+            <i class="bi bi-arrow-right"></i>
+          </a>
+          <a href="{{ url_for('home.about') }}" class="btn btn-outline-custom btn-lg">
+            Explore System Architecture
+          </a>
+        </div>
+        
+        <!-- Quick Highlights -->
+        <div class="row g-3 mt-4 pt-2">
+          <div class="col-4">
+            <h4 class="fw-bold mb-0 text-dark">9 Days</h4>
+            <span class="small text-muted">Configurable Colours</span>
+          </div>
+          <div class="col-4">
+            <h4 class="fw-bold mb-0 text-dark">180+</h4>
+            <span class="small text-muted">Curated Outfits</span>
+          </div>
+          <div class="col-4">
+            <h4 class="fw-bold mb-0 text-dark">100%</h4>
+            <span class="small text-muted">Explainable AI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <!-- Interactive Hero Showcase Card -->
+        <div class="card-outfit shadow-lg border-0 position-relative p-2" style="max-width: 420px; margin: 0 auto;">
+          <div class="outfit-img-wrapper rounded-4">
+            <img src="{{ url_for('static', filename='images/outfits/outfit_hero_chaniya_choli.jpg') }}" alt="Authentic Kutch Mirror Work Chaniya Choli">
+            <div class="badge-score-pill score-high">
+              <i class="bi bi-patch-check-fill"></i> 96.8% Match
+            </div>
+            <div class="badge-day-pill">
+              <span class="color-dot" style="background-color: #EAB308;"></span> Day 1 • Yellow
+            </div>
+          </div>
+          <div class="p-3">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <span class="badge bg-primary-subtle text-primary fw-semibold mb-1">Traditional Gujarati</span>
+                <h5 class="fw-bold mb-0">Mirror Work Chaniya Choli</h5>
+              </div>
+              <span class="fw-bold text-dark fs-5">₹2,400</span>
+            </div>
+            <div class="ai-reason-box mt-2">
+              <span class="fw-bold d-block text-dark small mb-1"><i class="bi bi-cpu text-primary me-1"></i> AI Recommendation Match:</span>
+              <ul class="ai-reason-list small">
+                <li>Honors Day 1 Yellow tradition with vibrant flare.</li>
+                <li>Pure breathable cotton for maximum Garba agility.</li>
+                <li>Includes curated oxidized jewelry coordination.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-white border-bottom">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <span class="text-primary fw-bold text-uppercase small letter-spacing-2">Transparent Recommendation Flow</span>
+      <h2 class="fw-bold mt-1">How Navratri AI Stylist Works</h2>
+      <p class="text-muted mx-auto" style="max-width: 600px;">
+        A 3-stage intelligent decision framework combining user constraints, festival traditions, and vector space similarity.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 bg-light border h-100 text-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-white shadow-sm text-primary rounded-circle mb-3" style="width: 64px; height: 64px; font-size: 1.75rem;">
+            <i class="bi bi-sliders"></i>
+          </div>
+          <h5 class="fw-bold">1. Input Preferences</h5>
+          <p class="text-muted small mb-0">
+            Select your festival day, gender fit, event (Garba, Dandiya, Party), venue setting, comfort goals, and custom budget range.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 bg-light border h-100 text-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-white shadow-sm text-primary rounded-circle mb-3" style="width: 64px; height: 64px; font-size: 1.75rem;">
+            <i class="bi bi-diagram-3"></i>
+          </div>
+          <h5 class="fw-bold">2. ML Vector Space Analysis</h5>
+          <p class="text-muted small mb-0">
+            Scikit-learn transforms inputs into multi-hot and scaled numerical vectors, evaluating cosine similarity across all catalog items.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 bg-light border h-100 text-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-white shadow-sm text-primary rounded-circle mb-3" style="width: 64px; height: 64px; font-size: 1.75rem;">
+            <i class="bi bi-stars"></i>
+          </div>
+          <h5 class="fw-bold">3. Top-5 Ranked Outfits</h5>
+          <p class="text-muted small mb-0">
+            Receive the top 5 compatible outfits with transparent reason breakdowns, matching accessory prices, and comparison tools.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Navratri 9 Days Colour Calendar Preview -->
+<section class="py-5 bg-light border-bottom">
+  <div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+      <div>
+        <span class="text-primary fw-bold text-uppercase small">Festival Tradition</span>
+        <h2 class="fw-bold mt-1 mb-0">Navratri Day-Wise Colour Calendar (2026)</h2>
+      </div>
+      <a href="{{ url_for('recommendations.recommend') }}" class="btn btn-outline-custom mt-3 mt-md-0">
+        Choose Day in Form <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-9 g-2">
+      {% for entry in calendar %}
+        <div class="col">
+          <div class="card h-100 border-0 rounded-3 shadow-sm p-3 text-center" style="border-top: 5px solid {{ entry.colour_hex }} !important;">
+            <span class="badge bg-light text-dark fw-bold mb-2">Day {{ entry.navratri_day }}</span>
+            <div class="mx-auto mb-2 rounded-circle shadow-sm" style="width: 28px; height: 28px; background-color: {{ entry.colour_hex }}; border: 2px solid #ffffff;"></div>
+            <h6 class="fw-bold mb-1 text-dark small">{{ entry.colour_name }}</h6>
+            <span class="text-muted" style="font-size: 0.7rem;">{{ entry.colour_hex }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Navratri Outfits Catalog Preview -->
+<section class="py-5 bg-white border-bottom">
+  <div class="container py-3">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="text-primary fw-bold text-uppercase small">Curated Catalog</span>
+        <h2 class="fw-bold mt-1 mb-0">Featured Festive Ensembles</h2>
+      </div>
+      <a href="{{ url_for('recommendations.recommend') }}" class="btn btn-outline-custom">
+        Personalize Recommendation <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for outfit in outfits %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card-outfit">
+            <div class="outfit-img-wrapper">
+              <img src="{{ url_for('static', filename=outfit.image_path) }}" alt="{{ outfit.outfit_name }}"
+                   onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/placeholders/default_outfit.svg') }}';">
+
+              <div class="badge-day-pill">
+                <span class="color-dot" style="background-color: {{ outfit.primary_colour | color_hex }};"></span> {{ outfit.primary_colour }}
+              </div>
+            </div>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="badge bg-light text-dark border">{{ outfit.outfit_category }}</span>
+                <span class="fw-bold text-dark">{{ outfit.min_price | currency }} - {{ outfit.max_price | currency }}</span>
+              </div>
+              <h5 class="fw-bold mb-1 text-dark">{{ outfit.outfit_name }}</h5>
+              <p class="text-muted small mb-3 flex-grow-1">{{ outfit.description | truncate(85) }}</p>
+
+              <div class="d-flex gap-2 pt-2 border-top">
+                <a href="{{ url_for('recommendations.outfit_details', outfit_id=outfit.id) }}" class="btn btn-outline-custom btn-sm flex-grow-1">
+                  View Details
+                </a>
+                <button class="btn btn-outline-custom btn-sm btn-fav-toggle" data-outfit-id="{{ outfit.id }}" title="Add to Favorites">
+                  <i class="bi bi-heart"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Popular Outfit Categories -->
+<section class="py-5 bg-light border-bottom">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <span class="text-primary fw-bold text-uppercase small">Style Spectrum</span>
+      <h2 class="fw-bold mt-1">Popular Navratri Categories</h2>
+      <p class="text-muted mx-auto" style="max-width: 550px;">
+        Discover traditional craftsmanship and modern silhouette fusions crafted for nine energetic nights of dancing.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
+          <div class="fs-1 text-primary mb-3"><i class="bi bi-flower1"></i></div>
+          <h5 class="fw-bold">Traditional</h5>
+          <p class="text-muted small">
+            Authentic Gujarati Kediyu, multi-layered Chaniya Cholis, Bandhej prints, and mirror-work embroidery.
+          </p>
+          <a href="{{ url_for('recommendations.recommend', category='Traditional') }}" class="text-primary fw-bold small text-decoration-none mt-auto">
+            Explore Traditional <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
+          <div class="fs-1 text-primary mb-3"><i class="bi bi-gem"></i></div>
+          <h5 class="fw-bold">Indo-Western</h5>
+          <p class="text-muted small">
+            Asymmetric jacket kurtas, flared crop tops with tiered organza skirts, and contemporary drapes.
+          </p>
+          <a href="{{ url_for('recommendations.recommend', category='Indo-Western') }}" class="text-primary fw-bold small text-decoration-none mt-auto">
+            Explore Indo-Western <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
+          <div class="fs-1 text-primary mb-3"><i class="bi bi-lightning-charge"></i></div>
+          <h5 class="fw-bold">Fusion</h5>
+          <p class="text-muted small">
+            Boho mirror-work shrugs over palazzo sets, bandhani overcoats, and modern festive waistcoats.
+          </p>
+          <a href="{{ url_for('recommendations.recommend', category='Fusion') }}" class="text-primary fw-bold small text-decoration-none mt-auto">
+            Explore Fusion <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
+          <div class="fs-1 text-primary mb-3"><i class="bi bi-suit-heart"></i></div>
+          <h5 class="fw-bold">Western Festive</h5>
+          <p class="text-muted small">
+            Floor-length Anarkalis, minimalist organic khadi kurtas, and structured celebratory evening wear.
+          </p>
+          <a href="{{ url_for('recommendations.recommend', category='Western') }}" class="text-primary fw-bold small text-decoration-none mt-auto">
+            Explore Western <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="py-5 bg-dark text-white text-center position-relative overflow-hidden">
+  <div class="container py-4 position-relative" style="z-index: 2;">
+    <h2 class="fw-bold mb-3">Ready to Discover Your Signature Festive Look?</h2>
+    <p class="text-secondary mx-auto mb-4" style="max-width: 600px;">
+      Answer 11 quick preference questions and let our AI engine compute the perfect outfit tailored to your budget, venue, and style.
+    </p>
+    <a href="{{ url_for('recommendations.recommend') }}" class="btn btn-primary-custom btn-lg">
+      Launch Recommendation Wizard <i class="bi bi-arrow-right ms-2"></i>
+    </a>
+  </div>
+</section>
+{% endblock %}

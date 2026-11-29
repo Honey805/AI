@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ outfit.outfit_name }} — Navratri AI Stylist{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-light">
+  <div class="container">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('recommendations.recommend') }}">Catalog</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ outfit.outfit_name }}</li>
+      </ol>
+    </nav>
+
+    <!-- Main Outfit Details Card -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden p-0 mb-5">
+      <div class="row g-0">
+        <!-- Big Outfit Image -->
+        <div class="col-lg-5 position-relative bg-dark d-flex align-items-center justify-content-center p-3" style="min-height: 480px;">
+          <img src="{{ url_for('static', filename=outfit.image_path) }}" alt="{{ outfit.outfit_name }}" class="w-100 rounded-3 shadow-sm" style="max-height: 520px; object-fit: contain;"
+               onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/placeholders/default_outfit.svg') }}';">
+          <div class="position-absolute top-0 start-0 m-4">
+            <span class="badge bg-dark bg-opacity-75 text-white border border-secondary px-3 py-2 rounded-pill">
+              {{ outfit.outfit_category }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Specs & Details -->
+        <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill fw-semibold">
+                {{ outfit.gender_compatibility }} Fit
+              </span>
+              <div class="text-md-end">
+                <span class="fs-3 fw-bold text-dark">{{ outfit.min_price | currency }} - {{ outfit.max_price | currency }}</span>
+                <span class="text-muted d-block small">Sample Catalog Price Range</span>
+              </div>
+            </div>
+
+            <h2 class="fw-bold text-dark mb-3">{{ outfit.outfit_name }}</h2>
+            <p class="text-secondary leading-relaxed mb-4">{{ outfit.description }}</p>
+
+            <!-- Specification Cards -->
+            <div class="row g-3 mb-4">
+              <div class="col-6 col-md-4">
+                <div class="p-3 bg-light rounded-3 border">
+                  <span class="text-muted d-block small">Primary Colour</span>
+                  <span class="fw-bold text-dark">{{ outfit.primary_colour }}</span>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="p-3 bg-light rounded-3 border">
+                  <span class="text-muted d-block small">Secondary Accent</span>
+                  <span class="fw-bold text-dark">{{ outfit.secondary_colour or 'Multicolour' }}</span>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="p-3 bg-light rounded-3 border">
+                  <span class="text-muted d-block small">Fabric Material</span>
+                  <span class="fw-bold text-dark">{{ outfit.fabric_type }}</span>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="p-3 bg-light rounded-3 border">
+                  <span class="text-muted d-block small">Comfort Rating</span>
+                  <span class="fw-bold text-dark">{{ outfit.comfort_level }}</span>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="p-3 bg-light rounded-3 border">
+                  <span class="text-muted d-block small">Fashion Aesthetic</span>
+                  <span class="fw-bold text-dark">{{ outfit.fashion_style }}</span>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="p-3 bg-light rounded-3 border">
+                  <span class="text-muted d-block small">Embroidery Style</span>
+                  <span class="fw-bold text-dark">{{ outfit.embroidery_level }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Suitable Occasions -->
+            <div class="mb-4">
+              <h6 class="fw-bold text-dark mb-2"><i class="bi bi-geo-alt text-primary me-1"></i> Recommended Events &amp; Venues</h6>
+              <div class="d-flex flex-wrap gap-2">
+                {% for ev in outfit.suitable_events.split(',') %}
+                  <span class="badge bg-white text-dark border p-2 px-3 rounded-pill">{{ ev.strip() }}</span>
+                {% endfor %}
+                {% for vn in outfit.suitable_venues.split(',') %}
+                  <span class="badge bg-light text-muted border p-2 px-3 rounded-pill">{{ vn.strip() }}</span>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Recommended Accessories Coordination -->
+            {% if accessories %}
+              <div class="mb-4 p-3 bg-light rounded-3 border">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold text-dark mb-0"><i class="bi bi-bag-check text-primary me-1"></i> Coordinated Festive Accessories</h6>
+                  <span class="small text-muted">Bundle Addon: <strong class="text-primary">{{ accessory_cost | currency }}</strong></span>
+                </div>
+                <div class="row g-2 mb-2">
+                  {% for acc in accessories %}
+                    <div class="col-md-6">
+                      <div class="d-flex justify-content-between p-2 bg-white rounded border small">
+                        <span class="fw-semibold">{{ acc.name }}</span>
+                        <span class="text-muted">{{ acc.price | currency }}</span>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+                <div class="text-end small">
+                  <span class="text-muted">Estimated Complete Look Total: </span>
+                  <strong class="fs-6 text-dark">{{ bundle_cost | currency }}</strong>
+                </div>
+              </div>
+            {% endif %}
+
+          </div>
+
+          <!-- Actions Footer -->
+          <div class="d-flex flex-wrap gap-3 pt-3 border-top">
+            <button class="btn btn-outline-custom btn-fav-toggle" data-outfit-id="{{ outfit.id }}">
+              <i class="bi bi-heart {% if is_favorite %}bi-heart-fill text-danger{% endif %} me-2"></i>
+              <span class="fav-text">{% if is_favorite %}Favorited{% else %}Save to Favorites{% endif %}</span>
+            </button>
+            <button class="btn btn-outline-custom" data-bs-toggle="modal" data-bs-target="#feedbackModal" onclick="document.getElementById('feedbackOutfitId').value = '{{ outfit.id }}';">
+              <i class="bi bi-star me-2"></i> Submit Feedback
+            </button>
+            <a href="{{ url_for('recommendations.recommend') }}" class="btn btn-primary-custom ms-auto">
+              Get Recommendations
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Similar Outfits Section (Content-Based Nearest Neighbors) -->
+    <div class="mt-5">
+      <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+          <span class="text-primary fw-bold text-uppercase small">Content-Based ML Similarity</span>
+          <h3 class="fw-bold mt-1 mb-0">Similar Festive Outfits</h3>
+          <p class="text-muted small mb-0">Outfits sharing close cosine similarity in silhouette, color harmony, and comfort specs.</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        {% for sim in similar_outfits %}
+          <div class="col-md-6 col-lg-3">
+            <div class="card-outfit">
+              <div class="outfit-img-wrapper">
+                <img src="{{ url_for('static', filename=sim.image_path) }}" alt="{{ sim.outfit_name }}"
+                     onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/placeholders/default_outfit.svg') }}';">
+                <div class="badge-score-pill score-high">
+                  {{ sim.similarity_score }}% Match
+                </div>
+              </div>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="badge bg-light text-dark border">{{ sim.outfit_category }}</span>
+                  <span class="fw-bold small text-dark">{{ sim.min_price | currency }}</span>
+                </div>
+                <h6 class="fw-bold text-dark mb-2">{{ sim.outfit_name }}</h6>
+                <div class="mt-auto pt-2 border-top">
+                  <a href="{{ url_for('recommendations.outfit_details', outfit_id=sim.id) }}" class="btn btn-outline-custom btn-sm w-100">
+                    View Specs
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
